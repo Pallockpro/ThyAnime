@@ -2,12 +2,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
-import { CalendarClock, ChevronDown, ChevronLeft, ChevronRight, Clapperboard, Flame, History, Sparkles, Star, Trophy, Tv } from 'lucide-react'
+import { CalendarClock, ChevronDown, ChevronLeft, ChevronRight, Clapperboard, Flame, Sparkles, Star, Trophy, Tv } from 'lucide-react'
 import Hero from '../components/Hero'
-import Row from '../components/Row'
+import ContinueRow from '../components/ContinueRow'
 import AnimeCard from '../components/AnimeCard'
 import { GridSkeleton, HeroSkeleton, ListSkeleton } from '../components/Skeletons'
-import { api, animeHref, getHistory, watchHref, expectedProvider, GENRES, SOURCE_LABEL } from '../lib/api'
+import { api, animeHref, fmtScore, getHistory, expectedProvider, GENRES, SOURCE_LABEL } from '../lib/api'
 import { airingBetween, upcoming, releaseLabel } from '../lib/news'
 
 const TABS = [
@@ -46,7 +46,7 @@ function ListItem({ a, rank, extra, href }) {
           {a.format ? <span>{a.format.replace('_', ' ')}</span> : null}
           {a.year ? <span>{a.year}</span> : null}
           {a.episodes ? <span className="flex items-center gap-0.5"><Tv size={11} />{a.episodes}</span> : null}
-          {a.score ? <span className="flex items-center gap-0.5"><Star size={11} />{a.score}</span> : null}
+          {a.score ? <span className="flex items-center gap-0.5"><Star size={11} />{fmtScore(a.score)}</span> : null}
           {extra}
         </span>
       </span>
@@ -77,7 +77,7 @@ function GenreStrip() {
   return (
     <div className="mt-3 flex items-center gap-1">
       <button onClick={() => by(-1)} aria-label="Scroll genres left" className={btn}><ChevronLeft size={18} /></button>
-      <div ref={ref} className="no-scrollbar flex flex-1 gap-2 overflow-x-auto">
+      <div ref={ref} className="no-scrollbar flex flex-1 gap-2 overflow-x-auto [mask-image:linear-gradient(to_right,transparent,#000_24px,#000_calc(100%-24px),transparent)] px-6">
         {GENRES.map((g) => (
           <Link key={g} href={'/search/?genre=' + encodeURIComponent(g)}
             className="shrink-0 rounded-md border border-white/[.07] bg-white/[.03] px-3.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-blossom-500/50 hover:text-white">
@@ -202,9 +202,7 @@ export default function Home() {
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-6">
           {hist.length ? (
-            <Row title="Continue watching" icon={<History size={17} />} items={hist}
-              hrefFor={(h) => watchHref(h.id, h.ep, h.lang, h.mal)}
-              subFor={(h) => 'EP ' + h.ep + (h.lang === 'dub' ? ' · Dub' : '')} />
+            <ContinueRow items={hist} />
           ) : null}
 
           <section>
@@ -220,7 +218,7 @@ export default function Home() {
               </div>
               <Link href={tabMeta[2]} className="flex items-center gap-1 text-xs font-medium text-zinc-500 transition hover:text-white">View all <ChevronRight size={14} /></Link>
             </div>
-            {!data ? <GridSkeleton n={10} /> : (
+            {!data ? <GridSkeleton n={10} cols="sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5" /> : (
               <AnimatePresence mode="wait">
                 <motion.div key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}
                   className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">

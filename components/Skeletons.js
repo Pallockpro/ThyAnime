@@ -7,9 +7,9 @@ export function CardSkeleton() {
     </div>
   )
 }
-export function GridSkeleton({ n = 12 }) {
+export function GridSkeleton({ n = 12, cols = 'sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6' }) {
   return (
-    <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+    <div className={'grid grid-cols-2 gap-x-3 gap-y-5 ' + cols}>
       {Array.from({ length: n }).map((_, i) => <CardSkeleton key={i} />)}
     </div>
   )
@@ -25,7 +25,7 @@ export function RowSkeleton() {
   )
 }
 export function HeroSkeleton() {
-  return <div className="shimmer h-[clamp(320px,46vw,500px)] w-full rounded-xl" />
+  return <div className="shimmer h-[clamp(360px,40vw,480px)] w-full rounded-xl" />
 }
 export function ListSkeleton({ n = 6 }) {
   return (

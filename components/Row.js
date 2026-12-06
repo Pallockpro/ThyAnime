@@ -40,7 +40,7 @@ export default function Row({ title, items, hrefFor, subFor, icon, className = '
           </div>
         ) : null}
       </div>
-      <div ref={ref} className="no-scrollbar flex snap-x gap-3 overflow-x-auto overflow-y-hidden pb-1">
+      <div ref={ref} className="no-scrollbar -mt-1 flex snap-x gap-3 overflow-x-auto overflow-y-hidden pb-1 pt-1">
         {items.map((a, i) => (
           <div key={(a.id || a.malId) + '-' + i} className="w-[132px] shrink-0 snap-start sm:w-[156px]">
             <AnimeCard a={a} i={i} href={hrefFor ? hrefFor(a) : undefined} sub={subFor ? subFor(a) : undefined} />

@@ -1,8 +1,8 @@
 'use client'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
-import { Play, Star, Tv } from 'lucide-react'
-import { animeHref, STATUS_LABEL } from '../lib/api'
+import { Play, Star } from 'lucide-react'
+import { animeHref, fmtScore, STATUS_LABEL } from '../lib/api'
 
 // status → dot colour (airing = green, finished = blue, upcoming = amber)
 const DOT = { RELEASING: 'bg-emerald-400', FINISHED: 'bg-sky-400', NOT_YET_RELEASED: 'bg-amber-400', HIATUS: 'bg-zinc-400', CANCELLED: 'bg-red-400' }
@@ -11,6 +11,7 @@ export default function AnimeCard({ a, i = 0, href, sub }) {
   const meta = [
     a.format ? a.format.replace('_', ' ') : null,
     a.year || null,
+    a.episodes ? a.episodes + (a.episodes === 1 ? ' ep' : ' eps') : null,
   ].filter(Boolean)
   return (
     <motion.div
@@ -21,13 +22,18 @@ export default function AnimeCard({ a, i = 0, href, sub }) {
       className="group relative w-full"
     >
       <Link href={href || animeHref(a)} className="block outline-none">
-        <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-plum ring-1 ring-white/[.06] transition duration-200 group-hover:ring-blossom-500/70 group-focus-visible:ring-2 group-focus-visible:ring-blossom-500">
+        <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-plum shadow-md shadow-black/30 ring-1 ring-white/[.06] transition duration-300 group-hover:-translate-y-1 group-hover:shadow-xl group-hover:shadow-black/50 group-hover:ring-blossom-500/70 group-focus-visible:ring-2 group-focus-visible:ring-blossom-500">
           {a.cover ? (
             <img src={a.cover} alt={a.title} loading="lazy" referrerPolicy="no-referrer"
               className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.04] group-hover:brightness-75" />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-4xl font-bold text-blossom-400">{a.title?.[0]}</div>
           )}
+          {a.score ? (
+            <span className="absolute left-1.5 top-1.5 flex items-center gap-0.5 rounded-md bg-black/65 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-white ring-1 ring-inset ring-white/10 backdrop-blur">
+              <Star size={10} className="fill-amber-400 text-amber-400" />{fmtScore(a.score)}
+            </span>
+          ) : null}
           <span className="absolute inset-0 flex items-center justify-center opacity-0 transition duration-200 group-hover:opacity-100">
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-blossom-500 text-white shadow-lg shadow-black/40">
               <Play size={18} className="ml-0.5 fill-white" />
@@ -41,10 +47,8 @@ export default function AnimeCard({ a, i = 0, href, sub }) {
           {DOT[a.status] ? <span title={STATUS_LABEL[a.status]} className={'mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full ' + DOT[a.status]} /> : null}
           <span className="line-clamp-1">{a.title}</span>
         </h3>
-        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-medium text-zinc-500">
-          {meta.map((m) => <span key={m}>{m}</span>)}
-          {a.episodes ? <span className="flex items-center gap-0.5"><Tv size={11} />{a.episodes}</span> : null}
-          {a.score ? <span className="flex items-center gap-0.5"><Star size={11} />{a.score}</span> : null}
+        <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-medium text-zinc-500">
+          {meta.map((m, k) => <span key={m} className={k ? 'before:mr-1.5 before:text-zinc-600 before:content-["·"]' : ''}>{m}</span>)}
         </p>
       </Link>
     </motion.div>

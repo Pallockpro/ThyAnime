@@ -3,11 +3,12 @@ import { Suspense, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Play, Star, Clock, Youtube } from 'lucide-react'
+import { CalendarClock, ChevronDown, Clock, Info, Play, Star, Youtube } from 'lucide-react'
 import Row from '../../components/Row'
-import { api, getHistory, getLang, setLang, watchHref, isSingleEpisode, STATUS_LABEL, expectedProvider, SOURCE_LABEL } from '../../lib/api'
+import { api, getHistory, getLang, setLang, watchHref, isSingleEpisode, fmtScore, STATUS_LABEL, expectedProvider, SOURCE_LABEL } from '../../lib/api'
 
 const CHUNK = 100
+const DOT = { RELEASING: 'bg-emerald-400', FINISHED: 'bg-sky-400', NOT_YET_RELEASED: 'bg-amber-400', HIATUS: 'bg-zinc-400', CANCELLED: 'bg-red-400' }
 
 function Chip({ children, accent }) {
   return <span className={'rounded-md px-2.5 py-1 text-xs font-semibold ' + (accent ? 'bg-blossom-500 text-white' : 'border border-white/[.08] bg-white/[.04] text-zinc-300')}>{children}</span>
@@ -69,6 +70,16 @@ function AnimeInner() {
   const canWatch = !!(a.id || a.malId)
   const single = isSingleEpisode(a, eps && eps.episodes) // movie / one-episode title → no episode list
   const pickLang = (l) => { setL(l); setLang(l) }
+  const facts = [
+    ['Type', a.format ? a.format.replace('_', ' ') : null],
+    ['Episodes', a.episodes || (list.length && a.status === 'RELEASING' ? list.length + ' so far' : null)],
+    ['Duration', a.duration ? a.duration + ' min' : null],
+    ['Status', STATUS_LABEL[a.status] || null],
+    ['Year', a.year],
+    ['Studio', (a.studios || []).slice(0, 2).join(', ') || null],
+    ['Score', a.score ? fmtScore(a.score) + ' / 10' : null],
+    ['Japanese', a.native],
+  ].filter(([, v]) => v)
   const trailer = a.trailer && a.trailer.site === 'youtube' && a.trailer.id ? 'https://www.youtube.com/watch?v=' + a.trailer.id : null
 
   return (
@@ -81,38 +92,46 @@ function AnimeInner() {
       </div>
 
       <div className="relative z-10 mx-auto -mt-32 max-w-[1600px] px-5 sm:-mt-40 sm:px-12">
-        <div className="flex flex-col gap-8 md:flex-row">
+        <div className="grid gap-8 md:grid-cols-[auto_minmax(0,1fr)] xl:grid-cols-[auto_minmax(0,1fr)_300px]">
           <motion.img initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             src={a.cover} alt={a.title} referrerPolicy="no-referrer"
-            className="mx-auto w-44 shrink-0 self-start rounded-xl object-cover shadow-2xl shadow-black/60 ring-1 ring-white/10 md:mx-0 md:w-56" />
-          <motion.div initial="h" animate="s" variants={{ h: {}, s: { transition: { staggerChildren: 0.08, delayChildren: 0.15 } } }} className="min-w-0 flex-1 pt-2 md:pt-24">
-            <motion.h1 variants={{ h: { opacity: 0, y: 24 }, s: { opacity: 1, y: 0 } }} className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">{a.title}</motion.h1>
-            {a.native || (a.romaji && a.romaji !== a.title) ? (
-              <motion.p variants={{ h: { opacity: 0 }, s: { opacity: 1 } }} className="mt-1 text-sm text-zinc-400">{a.romaji !== a.title ? a.romaji : ''}{a.native ? ' · ' + a.native : ''}</motion.p>
+            className="mx-auto aspect-[2/3] w-44 shrink-0 self-start rounded-xl object-cover shadow-2xl shadow-black/60 ring-1 ring-white/10 md:mx-0 md:w-56" />
+          <motion.div initial="h" animate="s" variants={{ h: {}, s: { transition: { staggerChildren: 0.07, delayChildren: 0.1 } } }} className="min-w-0 pt-2 md:pt-24">
+            <motion.h1 variants={{ h: { opacity: 0, y: 20 }, s: { opacity: 1, y: 0 } }} className="text-3xl font-extrabold leading-[1.1] tracking-tight [text-wrap:balance] sm:text-[2.6rem]">{a.title}</motion.h1>
+            {a.romaji && a.romaji !== a.title ? (
+              <motion.p variants={{ h: { opacity: 0 }, s: { opacity: 1 } }} className="mt-2 text-sm text-zinc-400">{a.romaji}</motion.p>
             ) : null}
-            <motion.div variants={{ h: { opacity: 0, y: 16 }, s: { opacity: 1, y: 0 } }} className="mt-4 flex flex-wrap items-center gap-2">
-              {a.score ? <Chip accent><span className="inline-flex items-center gap-1"><Star size={12} className="fill-white" />{(a.score / 10).toFixed(1)}</span></Chip> : null}
+            <motion.div variants={{ h: { opacity: 0, y: 14 }, s: { opacity: 1, y: 0 } }} className="mt-4 flex flex-wrap items-center gap-2">
+              {a.score ? <Chip accent><span className="inline-flex items-center gap-1"><Star size={12} className="fill-white" />{fmtScore(a.score)}</span></Chip> : null}
               {a.format ? <Chip>{a.format.replace('_', ' ')}</Chip> : null}
               {a.year ? <Chip>{a.year}</Chip> : null}
-              {STATUS_LABEL[a.status] ? <Chip>{STATUS_LABEL[a.status]}</Chip> : null}
+              {STATUS_LABEL[a.status] ? <Chip><span className="inline-flex items-center gap-1.5"><span className={'h-1.5 w-1.5 rounded-full ' + (DOT[a.status] || 'bg-zinc-400')} />{STATUS_LABEL[a.status]}</span></Chip> : null}
               {a.duration ? <Chip><span className="inline-flex items-center gap-1"><Clock size={12} />{a.duration} min</span></Chip> : null}
-              {(a.studios || []).slice(0, 2).map((s) => <Chip key={s}>{s}</Chip>)}
             </motion.div>
             {a.genres && a.genres.length ? (
-              <motion.div variants={{ h: { opacity: 0 }, s: { opacity: 1 } }} className="mt-3 flex flex-wrap gap-2">
+              <motion.div variants={{ h: { opacity: 0 }, s: { opacity: 1 } }} className="mt-3 flex flex-wrap gap-1.5">
                 {a.genres.map((g) => <Link key={g} href={'/search/?genre=' + encodeURIComponent(g)} className="rounded-md border border-white/[.07] px-2.5 py-1 text-xs font-medium text-zinc-400 transition hover:border-blossom-500/50 hover:text-white">{g}</Link>)}
               </motion.div>
             ) : null}
-            <motion.p variants={{ h: { opacity: 0, y: 16 }, s: { opacity: 1, y: 0 } }} className="mt-5 max-w-3xl text-sm leading-relaxed text-zinc-400 sm:text-[15px]">
-              {a.description || 'No synopsis available.'}
-            </motion.p>
-            {a.nextAiring ? <p className="mt-3 text-sm text-emerald-300">Next episode {a.nextAiring.episode}{a.nextAiring.airingAt ? ' · ' + new Date(a.nextAiring.airingAt * 1000).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : ''}</p> : null}
+            <motion.div variants={{ h: { opacity: 0, y: 14 }, s: { opacity: 1, y: 0 } }} className="mt-5 max-w-3xl">
+              <p className={'whitespace-pre-line text-sm leading-relaxed text-zinc-400 sm:text-[15px] ' + (more ? '' : 'line-clamp-4')}>{a.description || 'No synopsis available.'}</p>
+              {a.description && a.description.length > 320 ? (
+                <button onClick={() => setMore((m) => !m)} className="mt-1.5 flex items-center gap-1 text-xs font-semibold text-zinc-300 transition hover:text-white">
+                  {more ? 'Show less' : 'Show more'} <ChevronDown size={14} className={'transition-transform ' + (more ? 'rotate-180' : '')} />
+                </button>
+              ) : null}
+            </motion.div>
+            {a.nextAiring ? (
+              <motion.p variants={{ h: { opacity: 0 }, s: { opacity: 1 } }} className="mt-4 inline-flex items-center gap-2 rounded-lg border border-emerald-400/20 bg-emerald-400/[.07] px-3 py-1.5 text-xs font-medium text-emerald-300">
+                <CalendarClock size={14} /> Episode {a.nextAiring.episode}{a.nextAiring.airingAt ? ' airs ' + new Date(a.nextAiring.airingAt * 1000).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ' is next'}
+              </motion.p>
+            ) : null}
 
-            <motion.div variants={{ h: { opacity: 0, y: 16 }, s: { opacity: 1, y: 0 } }} className="mt-6 flex flex-wrap items-center gap-3">
+            <motion.div variants={{ h: { opacity: 0, y: 14 }, s: { opacity: 1, y: 0 } }} className="mt-6 flex flex-wrap items-center gap-3">
               {canWatch ? (
                 <Link href={watchHref(a.id, startEp, lang, a.malId)}
-                  className="flex items-center gap-2 rounded-lg bg-blossom-500 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-blossom-600">
-                  <Play size={18} className="fill-white" /> {single ? (last ? 'Continue watching' : a.format === 'MOVIE' ? 'Watch Movie' : 'Watch Now') : last ? 'Continue EP ' + startEp : 'Watch EP 1'}
+                  className="flex items-center gap-2 rounded-lg bg-blossom-500 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blossom-500/20 transition hover:bg-blossom-600">
+                  <Play size={16} className="fill-white" /> {single ? (last ? 'Continue watching' : a.format === 'MOVIE' ? 'Watch movie' : 'Watch now') : last ? 'Continue EP ' + startEp : 'Watch EP 1'}
                 </Link>
               ) : <span className="text-sm text-zinc-500">Streaming isn’t available for this title (no AniList or MAL id found).</span>}
               <div className="relative flex rounded-lg border border-white/[.07] bg-white/[.03] p-0.5">
@@ -127,6 +146,20 @@ function AnimeInner() {
             </motion.div>
             {a.provider && a.provider !== expectedProvider() ? <p className="mt-3 text-xs text-amber-300/80">Details from {SOURCE_LABEL[a.provider] || a.provider} ({SOURCE_LABEL[expectedProvider()]} unavailable).</p> : null}
           </motion.div>
+
+          {/* details panel: beside the text on wide screens, under it otherwise */}
+          <motion.aside initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.2 }}
+            className="panel self-start rounded-xl p-4 md:col-span-2 xl:col-span-1 xl:mt-24">
+            <h2 className="sec-title mb-3"><Info size={16} />Details</h2>
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-[13px] sm:grid-cols-3 xl:grid-cols-1">
+              {facts.map(([k, v]) => (
+                <div key={k} className="min-w-0 xl:flex xl:items-baseline xl:justify-between xl:gap-4 xl:border-b xl:border-white/[.05] xl:pb-2.5 xl:last:border-0 xl:last:pb-0">
+                  <dt className="text-xs font-medium text-zinc-500">{k}</dt>
+                  <dd className="mt-0.5 truncate font-medium text-zinc-200 xl:mt-0 xl:text-right" title={String(v)}>{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </motion.aside>
         </div>
 
         {canWatch && !single ? (

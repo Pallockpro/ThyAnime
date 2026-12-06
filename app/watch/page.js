@@ -3,8 +3,8 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { motion } from 'framer-motion'
-import { ChevronLeft, ChevronRight, ArrowLeft, Server, AlertTriangle, Search, Captions, Mic } from 'lucide-react'
-import { api, animeHref, isSingleEpisode, pushHistory, setLang, singleLabel, watchHref } from '../../lib/api'
+import { ChevronLeft, ChevronRight, ArrowLeft, Server, AlertTriangle, Search, Captions, Mic, Play, Star } from 'lucide-react'
+import { api, animeHref, fmtScore, isSingleEpisode, pushHistory, setLang, singleLabel, STATUS_LABEL, watchHref } from '../../lib/api'
 import { SERVERS, buildEmbed, getSessionServer, setSessionServer } from '../../lib/servers'
 import { useAuth } from '../../components/AuthProvider'
 import { useServerStatus } from '../../lib/useServerStatus'
@@ -145,6 +145,24 @@ function WatchInner() {
           {single
             ? (a && a.description ? <p className="panel mt-4 rounded-xl p-4 text-sm leading-relaxed text-zinc-400">{a.description}</p> : null)
             : (e && e.description ? <p className="panel mt-4 rounded-xl p-4 text-sm leading-relaxed text-zinc-400">{e.description}</p> : null)}
+          {/* series → a compact "about" card linking back to the details page */}
+          {!single && a ? (
+            <Link href={animeHref(a)} className="panel group mt-4 flex gap-4 rounded-xl p-3 transition hover:border-white/[.12] sm:p-4">
+              {a.cover ? <img src={a.cover} alt="" referrerPolicy="no-referrer" className="aspect-[2/3] w-20 shrink-0 self-start rounded-lg object-cover ring-1 ring-white/10 sm:w-24" /> : null}
+              <span className="min-w-0 flex-1">
+                <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Now watching</span>
+                <span className="mt-0.5 block truncate text-base font-bold text-zinc-100 transition-colors group-hover:text-blossom-400">{a.title}</span>
+                <span className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-zinc-300">
+                  {[a.format ? a.format.replace('_', ' ') : null, a.year, total ? total + ' eps' : null, STATUS_LABEL[a.status]].filter(Boolean).map((x) => (
+                    <span key={x} className="rounded border border-white/[.08] bg-white/[.04] px-1.5 py-0.5">{x}</span>
+                  ))}
+                  {a.score ? <span className="flex items-center gap-1 rounded border border-white/[.08] bg-white/[.04] px-1.5 py-0.5"><Star size={10} className="fill-amber-400 text-amber-400" />{fmtScore(a.score)}</span> : null}
+                </span>
+                {a.description ? <span className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-zinc-400 sm:line-clamp-3">{a.description}</span> : null}
+              </span>
+              <ChevronRight size={18} className="hidden shrink-0 self-center text-zinc-500 transition group-hover:translate-x-0.5 group-hover:text-white sm:block" />
+            </Link>
+          ) : null}
         </div>
 
         {single ? (
@@ -157,7 +175,7 @@ function WatchInner() {
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-4 pt-16">
                     <p className="line-clamp-2 text-lg font-bold leading-snug">{a.title}</p>
                     <p className="mt-1 text-xs text-zinc-300">
-                      {[singleLabel(a), a.year, a.duration ? a.duration + ' min' : '', a.score ? '★ ' + (a.score / 10).toFixed(1) : ''].filter(Boolean).join(' · ')}
+                      {[singleLabel(a), a.year, a.duration ? a.duration + ' min' : '', a.score ? '★ ' + fmtScore(a.score) : ''].filter(Boolean).join(' · ')}
                     </p>
                   </div>
                 </div>
@@ -184,6 +202,7 @@ function WatchInner() {
                   className={'flex items-center gap-3 rounded-lg p-1.5 transition ' + (on ? 'bg-blossom-500/15 ring-1 ring-blossom-500/50' : 'hover:bg-white/[.05]')}>
                   <div className="relative h-14 w-24 shrink-0 overflow-hidden rounded-md bg-plum">
                     {x.thumbnail ? <img src={x.thumbnail} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover" /> : null}
+                    {on ? <span className="absolute inset-0 flex items-center justify-center bg-black/55"><Play size={16} className="fill-white text-white" /></span> : null}
                     <span className="absolute bottom-0.5 left-0.5 rounded bg-black/75 px-1 text-[10px] font-bold">EP {x.number}</span>
                   </div>
                   <span className={'line-clamp-2 text-[13px] ' + (on ? 'font-semibold text-blossom-300' : 'text-zinc-300')}>{x.title}</span>
