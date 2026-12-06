@@ -2,8 +2,15 @@ module.exports = {
   content: ['./app/**/*.{js,jsx}', './components/**/*.{js,jsx}'],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['var(--font-sans)', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+      },
+      // tighter corners than Tailwind's defaults: flat, compact panels
+      borderRadius: { xl: '0.625rem', '2xl': '0.75rem', '3xl': '1rem' },
       colors: {
-        // every colour is a CSS variable (see app/globals.css) so the whole site can switch theme: Slime (default) / OG
+        panel: 'rgb(var(--panel) / <alpha-value>)',
+        line: 'rgb(var(--line) / <alpha-value>)',
+        // every colour is a CSS variable (see app/globals.css) so the whole site can switch accent: Slime (default) / OG
         ink: 'rgb(var(--ink) / <alpha-value>)',
         plum: 'rgb(var(--plum) / <alpha-value>)',
         blossom: {

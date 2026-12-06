@@ -58,19 +58,19 @@ export default function AuthForm({ mode }) {
     if (r.warning) setNote(r.warning)
   }
 
-  const tab = (on) => 'flex-1 rounded-full px-4 py-2 text-center text-sm font-semibold transition ' + (on ? 'bg-blossom-500 text-white' : 'text-zinc-400 hover:text-white')
+  const tab = (on) => 'flex-1 rounded-md px-4 py-2 text-center text-sm font-semibold transition ' + (on ? 'bg-blossom-500 text-white' : 'text-zinc-400 hover:text-white')
 
   return (
-    <div className="mx-auto flex min-h-[80vh] max-w-md flex-col justify-center px-4 pb-16 pt-28">
+    <div className="mx-auto flex min-h-[80vh] max-w-md flex-col justify-center px-4 pb-16 pt-10">
       <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="glass rounded-3xl p-6 sm:p-8">
         <p className="mb-5 flex items-center justify-center gap-2 text-lg font-extrabold tracking-tight"><Logo size={26} /><span className="text-grad">ThyAnime</span></p>
 
-        <div className="glass mb-6 flex rounded-full p-1">
+        <div className="mb-6 flex rounded-lg border border-white/[.07] bg-white/[.03] p-0.5">
           <Link href="/login/" className={tab(!signup)}>Sign in</Link>
           <Link href="/signup/" className={tab(signup)}>Create account</Link>
         </div>
 
-        <button type="button" onClick={signIn} className="flex w-full items-center justify-center gap-3 rounded-full bg-white px-5 py-3 text-sm font-semibold text-zinc-800 transition hover:scale-[1.02]">
+        <button type="button" onClick={signIn} className="flex w-full items-center justify-center gap-3 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-zinc-800 transition hover:scale-[1.02]">
           <GoogleG /> Continue with Google
         </button>
         <p className="mt-2 text-center text-xs text-zinc-500">{signup ? 'A personal account — your history and settings follow you on every device.' : 'Personal accounts, or a Gmail that was added to a family profile.'}</p>
@@ -106,7 +106,7 @@ export default function AuthForm({ mode }) {
           {error ? <p className="text-sm text-amber-300/90">{error}</p> : null}
           {note ? <p className="text-sm text-amber-300/90">{note}</p> : null}
 
-          <button type="submit" disabled={busy} className="w-full rounded-full bg-blossom-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blossom-400 disabled:opacity-60">
+          <button type="submit" disabled={busy} className="w-full rounded-lg bg-blossom-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blossom-400 disabled:opacity-60">
             {busy ? (signup ? 'Creating…' : 'Signing in…') : signup ? 'Create family account' : 'Sign in to family'}
           </button>
         </form>

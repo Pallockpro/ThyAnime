@@ -156,7 +156,7 @@ export default function ContextMenu() {
       <AnimatePresence>
         {toast ? (
           <motion.div key="toast" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }}
-            className="menu-panel fixed bottom-6 left-1/2 z-[200] flex -translate-x-1/2 items-center gap-2 rounded-full px-4 py-2 text-sm shadow-xl ring-1 ring-white/10">
+            className="menu-panel fixed bottom-6 left-1/2 z-[200] flex -translate-x-1/2 items-center gap-2 rounded-lg px-4 py-2 text-sm shadow-xl ring-1 ring-white/10">
             <Check size={14} className="text-emerald-400" /> {toast}
           </motion.div>
         ) : null}

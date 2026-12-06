@@ -22,7 +22,7 @@ function Err({ msg, onRetry }) {
   return (
     <div className="glass mx-auto mt-6 max-w-xl rounded-2xl p-6 text-center">
       <p className="text-sm text-zinc-300">{msg}</p>
-      <button onClick={onRetry} className="mt-4 inline-flex items-center gap-2 rounded-full bg-blossom-500 px-5 py-2 text-sm font-medium text-white transition hover:brightness-110"><RefreshCw size={14} /> Retry</button>
+      <button onClick={onRetry} className="mt-4 inline-flex items-center gap-2 rounded-lg bg-blossom-500 px-5 py-2 text-sm font-medium text-white transition hover:brightness-110"><RefreshCw size={14} /> Retry</button>
     </div>
   )
 }
@@ -216,13 +216,13 @@ function Soon() {
     return n !== null && n >= 0 ? lbl + (n === 0 ? ' · today' : n === 1 ? ' · tomorrow' : ' · in ' + n + ' days') : lbl
   }, [])
 
-  const chip = (on) => 'relative rounded-full px-4 py-1.5 text-sm font-medium transition ' + (on ? 'text-white' : 'text-zinc-400 hover:text-white')
+  const chip = (on) => 'relative rounded-lg px-4 py-1.5 text-sm font-medium transition ' + (on ? 'text-white' : 'text-zinc-400 hover:text-white')
   return (
     <div>
       <div className="flex flex-wrap gap-2">
         {[['soon', 'Releasing soonest'], ['popular', 'Most anticipated']].map(([k, n]) => (
           <button key={k} onClick={() => setSort(k)} className={chip(sort === k)}>
-            {sort === k ? <motion.span layoutId="soonpill" className="absolute inset-0 rounded-full bg-gradient-to-r from-blossom-500 to-accent" /> : <span className="glass absolute inset-0 rounded-full" />}
+            {sort === k ? <motion.span layoutId="soonpill" className="absolute inset-0 rounded-lg bg-blossom-500" /> : <span className="absolute inset-0 rounded-lg border border-white/[.07] bg-white/[.03]" />}
             <span className="relative">{n}</span>
           </button>
         ))}
@@ -236,7 +236,7 @@ function Soon() {
           </div>
           {hasNext ? (
             <div className="mt-8 text-center">
-              <button onClick={loadMore} disabled={more} className="glass rounded-full px-8 py-2.5 text-sm font-medium transition hover:bg-blossom-500/30 disabled:opacity-60">{more ? 'Loading…' : 'Load more'}</button>
+              <button onClick={loadMore} disabled={more} className="glass rounded-lg px-8 py-2.5 text-sm font-medium transition hover:bg-blossom-500/30 disabled:opacity-60">{more ? 'Loading…' : 'Load more'}</button>
             </div>
           ) : null}
         </>
@@ -258,7 +258,7 @@ export default function News() {
   const pick = (k) => { setTab(k); try { window.history.replaceState(null, '', '#' + k) } catch (e) {} }
 
   return (
-    <div className="mx-auto max-w-[1600px] px-4 pb-10 pt-24 sm:px-8">
+    <div className="mx-auto max-w-[1600px] px-3 pb-10 pt-6 sm:px-6">
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
         <h1 className="flex items-center gap-3 text-3xl font-bold sm:text-4xl"><Newspaper className="text-blossom-400" size={30} /> <span className="text-grad">Anime News</span></h1>
         <p className="mt-2 text-sm text-zinc-400">Upcoming episodes and countdowns, brand-new anime that are about to premiere, and what just aired.</p>
@@ -267,8 +267,8 @@ export default function News() {
       <div className="no-scrollbar -mx-4 mb-6 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
         {TABS.map(([k, name, Icon]) => (
           <button key={k} onClick={() => pick(k)}
-            className={'relative flex shrink-0 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition ' + (tab === k ? 'text-white' : 'glass text-zinc-300 hover:text-white')}>
-            {tab === k ? <motion.span layoutId="newstab" className="absolute inset-0 rounded-full bg-gradient-to-r from-blossom-500 to-accent shadow-lg shadow-blossom-500/30" transition={{ type: 'spring', stiffness: 400, damping: 34 }} /> : null}
+            className={'relative flex shrink-0 items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition ' + (tab === k ? 'text-white' : 'border border-white/[.07] bg-white/[.03] text-zinc-300 hover:text-white')}>
+            {tab === k ? <motion.span layoutId="newstab" className="absolute inset-0 rounded-lg bg-blossom-500" transition={{ type: 'spring', stiffness: 400, damping: 34 }} /> : null}
             <Icon size={16} className="relative" /><span className="relative">{name}</span>
           </button>
         ))}

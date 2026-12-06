@@ -17,7 +17,7 @@ export default function Maintenance() {
         <h1 className="mt-3 text-3xl font-extrabold sm:text-4xl">{maintenance.title}</h1>
         <p className="mt-4 text-base leading-relaxed text-zinc-300">{maintenance.message}</p>
         {maintenance.eta ? (
-          <p className="glass mx-auto mt-6 inline-block rounded-full px-5 py-2 text-sm text-zinc-300">
+          <p className="glass mx-auto mt-6 inline-block rounded-lg px-5 py-2 text-sm text-zinc-300">
             Expected back: <span className="font-semibold text-blossom-300">{maintenance.eta}</span>
           </p>
         ) : null}

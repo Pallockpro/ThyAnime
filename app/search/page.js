@@ -56,19 +56,19 @@ function SearchInner() {
       .catch(() => setMore(false))
   }
 
-  const chip = (on) => 'relative rounded-full px-4 py-1.5 text-sm font-medium transition ' + (on ? 'text-white' : 'text-zinc-400 hover:text-white')
+  const chip = (on) => 'relative rounded-md px-3.5 py-1.5 text-sm font-medium transition ' + (on ? 'text-white' : 'text-zinc-400 hover:text-white')
 
   return (
-    <div className="mx-auto max-w-[1600px] px-4 pb-10 pt-24 sm:px-8">
+    <div className="mx-auto max-w-[1600px] px-3 pb-10 pt-6 sm:px-6">
       <h1 className="text-2xl font-bold sm:text-3xl">
         {q ? <>Results for <span className="text-grad">“{q}”</span></> : 'Browse anime'}
       </h1>
 
       <div className="relative z-30 mt-6 flex flex-wrap items-center gap-3">
-        <div className="glass flex flex-wrap rounded-full p-1">
+        <div className="flex flex-wrap rounded-lg border border-white/[.07] bg-white/[.03] p-0.5">
           {FORMATS.map(([v, label]) => (
             <button key={v} onClick={() => setParam('format', v)} className={chip(format === v)}>
-              {format === v ? <motion.span layoutId="fmtpill" className="absolute inset-0 rounded-full bg-blossom-500" transition={{ type: 'spring', stiffness: 420, damping: 34 }} /> : null}
+              {format === v ? <motion.span layoutId="fmtpill" className="absolute inset-0 rounded-md bg-blossom-500" transition={{ type: 'spring', stiffness: 420, damping: 34 }} /> : null}
               <span className="relative">{label}</span>
             </button>
           ))}
@@ -91,14 +91,14 @@ function SearchInner() {
           </motion.div>
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7">
               {items.map((a, i) => <AnimeCard key={(a.id || 'm' + a.malId) + '-' + i} a={a} i={i} />)}
             </div>
             <AnimatePresence>
               {hasNext ? (
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-12 flex justify-center">
                   <button onClick={loadMore} disabled={more}
-                    className="glass rounded-full px-8 py-3 font-semibold transition hover:bg-blossom-500/30 disabled:opacity-60">
+                    className="glass rounded-lg px-8 py-3 font-semibold transition hover:bg-blossom-500/30 disabled:opacity-60">
                     {more ? 'Loading…' : 'Load more'}
                   </button>
                 </motion.div>
@@ -112,5 +112,5 @@ function SearchInner() {
 }
 
 export default function SearchPage() {
-  return <Suspense fallback={<div className="px-4 pt-24 sm:px-8"><GridSkeleton n={12} /></div>}><SearchInner /></Suspense>
+  return <Suspense fallback={<div className="mx-auto max-w-[1600px] px-3 pt-6 sm:px-6"><GridSkeleton n={12} /></div>}><SearchInner /></Suspense>
 }

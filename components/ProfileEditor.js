@@ -108,14 +108,14 @@ export default function ProfileEditor({ mode = 'edit', profile, self = false, on
                 <p className="mt-2 break-all text-sm text-zinc-300">Linked: <span className="font-medium text-white">{live.google.email}</span></p>
                 <p className="mt-1 text-xs text-zinc-500">That Google account signs in on the Sign in page and goes straight to this profile.</p>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <button type="button" disabled={!!busy} onClick={() => run('link', () => linkGoogle(live.id, profiles))} className="glass flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium transition hover:bg-white/15 disabled:opacity-60"><Link2 size={14} /> {busy === 'link' ? 'Waiting…' : 'Change Gmail'}</button>
-                  <button type="button" disabled={!!busy} onClick={() => run('unlink', () => unlinkGoogle(live.id, live.google.uid))} className="glass flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium text-zinc-300 transition hover:bg-white/15 disabled:opacity-60"><Unlink size={14} /> {busy === 'unlink' ? 'Removing…' : 'Unlink'}</button>
+                  <button type="button" disabled={!!busy} onClick={() => run('link', () => linkGoogle(live.id, profiles))} className="glass flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-medium transition hover:bg-white/15 disabled:opacity-60"><Link2 size={14} /> {busy === 'link' ? 'Waiting…' : 'Change Gmail'}</button>
+                  <button type="button" disabled={!!busy} onClick={() => run('unlink', () => unlinkGoogle(live.id, live.google.uid))} className="glass flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-medium text-zinc-300 transition hover:bg-white/15 disabled:opacity-60"><Unlink size={14} /> {busy === 'unlink' ? 'Removing…' : 'Unlink'}</button>
                 </div>
               </>
             ) : (
               <>
                 <p className="mt-1 text-xs text-zinc-500">Optional. Link this person’s Gmail so they can use “Continue with Google” and land right in their own profile.</p>
-                <button type="button" disabled={!!busy} onClick={() => run('link', () => linkGoogle(live.id, profiles))} className="mt-3 flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-semibold text-zinc-800 transition hover:scale-[1.03] disabled:opacity-60">
+                <button type="button" disabled={!!busy} onClick={() => run('link', () => linkGoogle(live.id, profiles))} className="mt-3 flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-zinc-800 transition hover:scale-[1.03] disabled:opacity-60">
                   <GoogleG /> {busy === 'link' ? 'Waiting for Google…' : 'Link a Google account'}
                 </button>
               </>
@@ -126,20 +126,20 @@ export default function ProfileEditor({ mode = 'edit', profile, self = false, on
         {err ? <p className="mt-4 text-sm text-amber-300/90">{err}</p> : null}
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <button type="submit" disabled={!!busy || !name.trim()} className="rounded-full bg-blossom-500 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-blossom-400 disabled:opacity-50">
+          <button type="submit" disabled={!!busy || !name.trim()} className="rounded-lg bg-blossom-500 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-blossom-400 disabled:opacity-50">
             {busy === 'save' ? 'Saving…' : mode === 'create' ? 'Create profile' : 'Save'}
           </button>
-          <button type="button" onClick={onClose} className="glass rounded-full px-5 py-2.5 text-sm transition hover:bg-white/15">Cancel</button>
+          <button type="button" onClick={onClose} className="glass rounded-lg px-5 py-2.5 text-sm transition hover:bg-white/15">Cancel</button>
           {mode === 'edit' && !self && live && !isPrimary ? (
             <span className="ml-auto">
               {confirmDel ? (
                 <span className="flex items-center gap-2 text-xs">
                   <span className="text-zinc-300">Delete its history too?</span>
-                  <button type="button" disabled={!!busy} onClick={() => run('del', () => deleteProfile(live.id, live.google && live.google.uid), true)} className="rounded-full bg-red-500/90 px-3 py-1.5 font-semibold text-white">Delete</button>
+                  <button type="button" disabled={!!busy} onClick={() => run('del', () => deleteProfile(live.id, live.google && live.google.uid), true)} className="rounded-lg bg-red-500/90 px-3 py-1.5 font-semibold text-white">Delete</button>
                   <button type="button" onClick={() => setConfirmDel(false)} className="text-zinc-400 hover:text-white">No</button>
                 </span>
               ) : (
-                <button type="button" onClick={() => setConfirmDel(true)} className="flex items-center gap-1.5 rounded-full px-3 py-2 text-xs text-red-300/90 transition hover:bg-red-500/10"><Trash2 size={14} /> Delete</button>
+                <button type="button" onClick={() => setConfirmDel(true)} className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs text-red-300/90 transition hover:bg-red-500/10"><Trash2 size={14} /> Delete</button>
               )}
             </span>
           ) : null}

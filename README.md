@@ -7,9 +7,9 @@ the browser talks straight to public APIs, so it runs on GitHub Pages and keeps 
 | --- | --- |
 | Home rails, search, details | **AniList** → **Kitsu** → *YumeList (slot, off by default)* → **Jikan** (MyAnimeList) |
 | Episode titles / thumbnails | **Kitsu** → **Jikan** → AniList `streamingEpisodes` → plain "Episode N" |
-| Video player | iframe servers: **MegaPlay** · **FilmU** · **MegaVid** · **Anixo** · **ThyAnime** (your server, optional) |
+| Video player | iframe servers: **MegaPlay** · **FilmU** · **MegaVid** · **Anixo** · **Yozora** (your server, optional) |
 
-Viewers pick a server under the player (choice is remembered). If your ThyAnime server is unreachable its
+Viewers pick a server under the player (choice is remembered). If your Yozora server is unreachable its
 button is greyed out automatically — nothing else depends on it.
 
 ## Run locally

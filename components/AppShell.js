@@ -36,15 +36,14 @@ export default function AppShell({ children }) {
 
   return (
     <>
-      <Petals />
       <Banner />
       <Navbar />
-      <main className="relative z-10 min-h-[70vh]" style={{ paddingTop: 'var(--banner-h, 0px)' }}>{children}</main>
+      <main className="relative z-10 min-h-[70vh]" style={{ paddingTop: 'calc(var(--banner-h, 0px) + 3.5rem)' }}>{children}</main>
       <Footer />
       <ContextMenu />
       <MemeToast />
       {maintenance.enabled ? (
-        <div className="glass fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-amber-300 shadow-xl">
+        <div className="glass fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-lg px-4 py-2 text-xs font-medium text-amber-300 shadow-xl">
           <Wrench size={13} /> Maintenance mode is ON — only admins can see the site
         </div>
       ) : null}

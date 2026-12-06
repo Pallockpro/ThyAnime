@@ -3,10 +3,10 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Search, X } from 'lucide-react'
+import { Menu, Search, Shuffle, X } from 'lucide-react'
 import { api, animeHref } from '../lib/api'
 import UserMenu from './UserMenu'
-import Logo from './Logo'
+import { Wordmark } from './Logo'
 
 const LINKS = [
   ['Home', '/'],
@@ -16,7 +16,7 @@ const LINKS = [
   ['News', '/news/'],
 ]
 
-// Which nav pill is highlighted. Trending/Movies/Browse all live on /search/, so the query string decides.
+// Which nav link is highlighted. Trending/Movies/Browse all live on /search/, so the query string decides.
 function activeLink(pathname, sp) {
   if (pathname === '/') return 'Home'
   if (pathname.startsWith('/news')) return 'News'
@@ -28,23 +28,24 @@ function activeLink(pathname, sp) {
   return 'Browse'
 }
 
-function NavLinks({ pathname, sp }) {
+function NavLinks({ pathname, sp, vertical, onPick }) {
   const current = activeLink(pathname, sp)
   return (
-    <nav className="hidden items-center gap-1 md:flex">
+    <nav className={vertical ? 'flex flex-col gap-1' : 'hidden items-center gap-0.5 lg:flex'}>
       {LINKS.map(([name, href]) => (
-        <Link key={name} href={href} className="relative rounded-full px-4 py-2 text-sm font-medium text-zinc-300 transition-colors hover:text-white">
-          {current === name ? <motion.span layoutId="navpill" className="absolute inset-0 rounded-full bg-white/10" transition={{ type: 'spring', stiffness: 400, damping: 32 }} /> : null}
-          <span className="relative">{name}</span>
+        <Link key={name} href={href} onClick={onPick}
+          className={(vertical ? 'rounded-lg px-3 py-2.5 text-[15px] ' : 'rounded-md px-3 py-1.5 text-sm ') + 'font-medium transition-colors ' +
+            (current === name ? 'bg-white/[.07] text-white' : 'text-zinc-400 hover:text-white')}>
+          {name}
         </Link>
       ))}
     </nav>
   )
 }
 
-function NavLinksWithParams({ pathname }) {
+function NavLinksWithParams(props) {
   const sp = useSearchParams()
-  return <NavLinks pathname={pathname} sp={sp} />
+  return <NavLinks {...props} sp={sp} />
 }
 
 export default function Navbar() {
@@ -53,22 +54,39 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(false)      // mobile search bar
+  const [drawer, setDrawer] = useState(false)  // mobile menu
   const [sugg, setSugg] = useState([])
   const [settled, setSettled] = useState('') // the query the current suggestions belong to
   const [busy, setBusy] = useState(false)
   const [focus, setFocus] = useState(false)
+  const [rolling, setRolling] = useState(false)
   const box = useRef(null)
+  const input = useRef(null)
 
   useEffect(() => {
-    const f = () => setScrolled(window.scrollY > 24)
+    const f = () => setScrolled(window.scrollY > 8)
     f(); window.addEventListener('scroll', f, { passive: true })
     return () => window.removeEventListener('scroll', f)
+  }, [])
+
+  // Ctrl/⌘+K or "/" jumps to the search box (not while typing somewhere else)
+  useEffect(() => {
+    const h = (e) => {
+      const tag = (e.target && e.target.tagName) || ''
+      const typing = tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)
+      if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing)) {
+        e.preventDefault(); setOpen(true)
+        setTimeout(() => input.current && input.current.focus(), 0)
+      }
+    }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
   }, [])
 
   // Leaving for another page: close the box AND clear what was typed, so coming back never shows a stale
   // query with an empty "No results" panel. (Staying on /search keeps the text, it's the current search.)
   useEffect(() => {
-    setFocus(false); setOpen(false); setSugg([]); setSettled('')
+    setFocus(false); setOpen(false); setDrawer(false); setSugg([]); setSettled('')
     if (!pathname.startsWith('/search')) setQ('')
   }, [pathname])
 
@@ -102,56 +120,99 @@ export default function Navbar() {
     router.push('/search/?q=' + encodeURIComponent(t))
   }
 
-  return (
-    <header style={{ top: 'var(--banner-h, 0px)' }} className={'fixed inset-x-0 z-50 transition-all duration-300 ' + (scrolled ? 'bg-ink/80 shadow-lg shadow-black/30 backdrop-blur-xl' : 'bg-gradient-to-b from-black/70 to-transparent')}>
-      <div className="mx-auto flex h-16 max-w-[1600px] items-center gap-6 px-4 sm:px-8">
-        <Link href="/" className="flex items-center gap-2 text-xl font-extrabold tracking-tight">
-          <motion.span whileHover={{ rotate: -8, scale: 1.12 }} className="inline-block drop-shadow-[0_0_10px_rgb(var(--b500)/.55)]"><Logo size={34} title="ThyAnime" /></motion.span>
-          <span className="text-grad">ThyAnime</span>
-        </Link>
-        <Suspense fallback={<NavLinks pathname={pathname} />}>
-          <NavLinksWithParams pathname={pathname} />
-        </Suspense>
+  // "Random anime": a random title from a random page of the popular list
+  const random = () => {
+    if (rolling) return
+    setRolling(true)
+    const page = 1 + Math.floor(Math.random() * 12)
+    api.search({ sort: 'POPULARITY_DESC', page })
+      .then((d) => {
+        const list = (d.results || []).filter((a) => a.id || a.malId)
+        if (list.length) router.push(animeHref(list[Math.floor(Math.random() * list.length)]))
+      })
+      .catch(() => {})
+      .finally(() => setRolling(false))
+  }
 
-        <div className="ml-auto flex items-center gap-2">
-          <div ref={box} className={open ? 'fixed inset-x-3 top-[calc(var(--banner-h,0px)+0.75rem)] z-50 md:static md:inset-auto' : 'hidden md:block'}>
-            <form onSubmit={submit} className={'glass flex items-center gap-2 rounded-full px-4 py-2 transition-all duration-300 ' + (focus ? 'w-full ring-1 ring-blossom-500/70 md:w-80' : 'w-full md:w-56')}>
-              <Search size={16} className="shrink-0 text-zinc-400" />
-              <input value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => setFocus(true)}
-                placeholder="Search anime…" autoComplete="off"
-                className="w-full bg-transparent text-sm outline-none placeholder:text-zinc-500" />
-              {busy ? <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-blossom-500 border-t-transparent" /> : null}
-              {open ? <button type="button" onClick={() => setOpen(false)} aria-label="Close"><X size={16} /></button> : null}
-            </form>
-            <AnimatePresence>
-              {focus && q.trim().length >= 2 && (sugg.length > 0 || settled === q.trim()) ? (
-                <motion.div initial={{ opacity: 0, y: -8, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.18 }}
-                  className="menu-panel absolute left-0 right-0 mt-2 overflow-hidden rounded-2xl shadow-2xl md:left-auto md:w-96">
-                  {sugg.length === 0 ? <p className="p-4 text-sm text-zinc-400">No results.</p> : sugg.map((a, k) => (
-                    <motion.div key={(a.id || a.malId) + '-' + k} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: k * 0.04 }}>
-                      <Link href={animeHref(a)} className="flex items-center gap-3 px-3 py-2 transition hover:bg-white/10">
-                        <img src={a.cover} alt="" referrerPolicy="no-referrer" className="h-14 w-10 rounded-md object-cover" />
+  const iconBtn = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[.07] bg-white/[.04] text-zinc-300 transition hover:bg-white/10 hover:text-white'
+
+  return (
+    <>
+      <header style={{ top: 'var(--banner-h, 0px)' }}
+        className={'fixed inset-x-0 z-50 border-b transition-colors duration-200 ' + (scrolled ? 'border-white/[.06] bg-ink/95 backdrop-blur-md' : 'border-transparent bg-ink')}>
+        <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-3 px-3 sm:px-6">
+          <button onClick={() => setDrawer(true)} aria-label="Open menu" className={iconBtn + ' lg:hidden'}><Menu size={18} /></button>
+          <Link href="/" className="shrink-0" aria-label="ThyAnime home"><Wordmark size={30} /></Link>
+          <div className="ml-3 hidden lg:block">
+            <Suspense fallback={<NavLinks pathname={pathname} />}>
+              <NavLinksWithParams pathname={pathname} />
+            </Suspense>
+          </div>
+
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2 lg:ml-6 lg:flex-1 lg:justify-end">
+            <div ref={box} className={open ? 'fixed inset-x-3 top-[calc(var(--banner-h,0px)+0.5rem)] z-50 md:relative md:inset-auto md:top-auto md:w-full md:max-w-md' : 'relative hidden w-full max-w-md md:block'}>
+              <form onSubmit={submit}
+                className={'flex h-9 items-center gap-2 rounded-lg border bg-white/[.04] px-3 transition ' + (focus ? 'border-blossom-500/60 bg-white/[.06]' : 'border-white/[.07]')}>
+                <Search size={15} className="shrink-0 text-zinc-500" />
+                <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => setFocus(true)}
+                  placeholder="Search anime" autoComplete="off" aria-label="Search anime"
+                  className="w-full bg-transparent text-sm outline-none placeholder:text-zinc-500" />
+                {busy ? <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-blossom-500 border-t-transparent" />
+                  : !focus && !open ? <kbd className="k hidden md:inline-flex">Ctrl K</kbd> : null}
+                {open ? <button type="button" onClick={() => setOpen(false)} aria-label="Close search" className="md:hidden"><X size={16} /></button> : null}
+              </form>
+              <AnimatePresence>
+                {focus && q.trim().length >= 2 && (sugg.length > 0 || settled === q.trim()) ? (
+                  <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.14 }}
+                    className="menu-panel absolute left-0 right-0 mt-2 overflow-hidden rounded-xl shadow-2xl shadow-black/60">
+                    {sugg.length === 0 ? <p className="p-4 text-sm text-zinc-400">No results.</p> : sugg.map((a, k) => (
+                      <Link key={(a.id || a.malId) + '-' + k} href={animeHref(a)} className="flex items-center gap-3 px-3 py-2 transition hover:bg-white/[.06]">
+                        <img src={a.cover} alt="" referrerPolicy="no-referrer" className="h-14 w-10 shrink-0 rounded object-cover" />
                         <span className="min-w-0">
                           <span className="block truncate text-sm font-medium">{a.title}</span>
-                          <span className="block text-xs text-zinc-400">{[a.format && a.format.replace('_', ' '), a.year, a.episodes && a.episodes + ' eps'].filter(Boolean).join(' · ')}</span>
+                          <span className="block text-xs text-zinc-500">{[a.format && a.format.replace('_', ' '), a.year, a.episodes && a.episodes + ' eps'].filter(Boolean).join(' · ')}</span>
                         </span>
                       </Link>
-                    </motion.div>
-                  ))}
-                  {sugg.length > 0 ? (
-                    <button onClick={submit} className="w-full border-t border-white/10 p-3 text-center text-sm font-medium text-blossom-400 transition hover:bg-white/5">See all results</button>
-                  ) : null}
-                </motion.div>
-              ) : null}
-            </AnimatePresence>
+                    ))}
+                    {sugg.length > 0 ? (
+                      <button onClick={submit} className="w-full border-t border-white/[.07] p-2.5 text-center text-sm font-medium text-blossom-400 transition hover:bg-white/[.04]">View all results</button>
+                    ) : null}
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
+            </div>
+            {!open ? <button onClick={() => setOpen(true)} aria-label="Search" className={iconBtn + ' md:hidden'}><Search size={17} /></button> : null}
+            <button onClick={random} aria-label="Random anime" title="Random anime" className={iconBtn}>
+              {rolling ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-blossom-500 border-t-transparent" /> : <Shuffle size={16} />}
+            </button>
+            <UserMenu />
           </div>
-          {!open ? (
-            <button onClick={() => setOpen(true)} aria-label="Search" className="glass rounded-full p-2.5 md:hidden"><Search size={18} /></button>
-          ) : null}
-          <UserMenu />
         </div>
-      </div>
-    </header>
+      </header>
+
+      {/* mobile menu */}
+      <AnimatePresence>
+        {drawer ? (
+          <>
+            <motion.div key="scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setDrawer(false)}
+              className="fixed inset-0 z-[300] bg-black/60 lg:hidden" />
+            <motion.aside key="drawer" initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }} transition={{ type: 'tween', duration: 0.2 }}
+              className="panel fixed inset-y-0 left-0 z-[301] flex w-72 max-w-[85vw] flex-col gap-4 p-4 lg:hidden">
+              <div className="flex items-center justify-between">
+                <Wordmark size={28} />
+                <button onClick={() => setDrawer(false)} aria-label="Close menu" className={iconBtn}><X size={17} /></button>
+              </div>
+              <Suspense fallback={<NavLinks pathname={pathname} vertical onPick={() => setDrawer(false)} />}>
+                <NavLinksWithParams pathname={pathname} vertical onPick={() => setDrawer(false)} />
+              </Suspense>
+              <div className="mt-auto border-t border-white/[.06] pt-3">
+                <Link href="/settings/" className="block rounded-lg px-3 py-2.5 text-[15px] font-medium text-zinc-400 hover:text-white">Settings</Link>
+              </div>
+            </motion.aside>
+          </>
+        ) : null}
+      </AnimatePresence>
+    </>
   )
 }

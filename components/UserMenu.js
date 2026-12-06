@@ -23,18 +23,18 @@ export default function UserMenu() {
 
   return (
     <div ref={box} className="relative flex items-center gap-2">
-      <Link href="/settings/" aria-label="Settings" title="Settings" className="glass rounded-full p-2.5 text-zinc-300 transition hover:bg-white/15 hover:text-white">
-        <Settings size={18} />
+      <Link href="/settings/" aria-label="Settings" title="Settings" className="hidden h-9 w-9 items-center justify-center rounded-lg border border-white/[.07] bg-white/[.04] text-zinc-300 transition hover:bg-white/10 hover:text-white sm:flex">
+        <Settings size={16} />
       </Link>
 
       {!authReady ? (
-        <span className="glass h-10 w-10 rounded-full" />
+        <span className="h-9 w-9 rounded-full bg-white/[.06]" />
       ) : user && me ? (
-        <button onClick={() => setOpen((o) => !o)} aria-label="Account" className="relative h-10 w-10 overflow-hidden rounded-full ring-2 ring-blossom-500/60 transition hover:ring-blossom-400">
-          <Avatar avatar={me.avatar} photo={me.photo} name={me.name} size={40} />
+        <button onClick={() => setOpen((o) => !o)} aria-label="Account" className="relative h-9 w-9 overflow-hidden rounded-full ring-2 ring-blossom-500/60 transition hover:ring-blossom-400">
+          <Avatar avatar={me.avatar} photo={me.photo} name={me.name} size={36} />
         </button>
       ) : (
-        <Link href="/login/" className="glass flex items-center gap-2 rounded-full px-3.5 py-2.5 text-sm font-medium transition hover:bg-white/15">
+        <Link href="/login/" className="flex h-9 items-center gap-2 rounded-lg bg-blossom-500 px-3.5 text-sm font-semibold text-white transition hover:bg-blossom-600">
           <LogIn size={16} /><span className="hidden sm:inline">Sign in</span>
         </Link>
       )}

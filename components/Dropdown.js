@@ -65,7 +65,7 @@ export default function Dropdown({ value, onChange, options, label, className = 
         type="button" onClick={() => (open ? setOpen(false) : openMenu())} onKeyDown={onKey}
         aria-haspopup="listbox" aria-expanded={open} aria-label={label}
         aria-controls={uid + '-list'} aria-activedescendant={open ? uid + '-o' + active : undefined}
-        className={'glass flex items-center gap-2 rounded-full px-4 py-2 text-sm text-white outline-none transition hover:bg-white/10 focus-visible:ring-1 focus-visible:ring-blossom-500 ' + (open ? 'ring-1 ring-blossom-500' : '')}
+        className={'glass flex items-center gap-2 rounded-lg px-4 py-2 text-sm text-white outline-none transition hover:bg-white/10 focus-visible:ring-1 focus-visible:ring-blossom-500 ' + (open ? 'ring-1 ring-blossom-500' : '')}
       >
         <span className="whitespace-nowrap">{current ? current[1] : ''}</span>
         <ChevronDown size={16} className={'text-zinc-400 transition-transform duration-200 ' + (open ? 'rotate-180' : '')} />

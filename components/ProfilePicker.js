@@ -58,11 +58,11 @@ export default function ProfilePicker() {
       <div className="mt-12 flex flex-wrap items-center justify-center gap-3">
         {list.length ? (
           <button type="button" onClick={() => setManage((m) => !m)}
-            className={'flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold uppercase tracking-wide transition ' + (manage ? 'bg-white text-zinc-900 hover:scale-[1.03]' : 'glass text-zinc-300 hover:bg-white/15 hover:text-white')}>
+            className={'flex items-center gap-2 rounded-lg px-6 py-2.5 text-sm font-semibold uppercase tracking-wide transition ' + (manage ? 'bg-white text-zinc-900 hover:scale-[1.03]' : 'glass text-zinc-300 hover:bg-white/15 hover:text-white')}>
             {manage ? 'Done' : <><Pencil size={15} /> Manage profiles</>}
           </button>
         ) : null}
-        <button type="button" onClick={signOut} className="flex items-center gap-2 rounded-full px-4 py-2.5 text-sm text-zinc-500 transition hover:text-white"><LogOut size={15} /> Sign out</button>
+        <button type="button" onClick={signOut} className="flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm text-zinc-500 transition hover:text-white"><LogOut size={15} /> Sign out</button>
       </div>
 
       {editor ? <ProfileEditor mode={editor.mode} profile={editor.profile} onClose={() => setEditor(null)} /> : null}

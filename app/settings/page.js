@@ -61,10 +61,10 @@ export default function SettingsPage() {
     setStatus(r === null ? 'device' : r ? 'synced' : 'failed')
   }
 
-  const options = [{ key: '', name: 'Automatic', note: 'Use the first server that works for each anime.' }, ...SERVERS.map((s) => ({ key: s.key, name: s.name, note: s.own ? 'Your own ThyAnime server' : 'Third-party player', down: up[s.key] === false }))]
+  const options = [{ key: '', name: 'Automatic', note: 'Use the first server that works for each anime.' }, ...SERVERS.map((s) => ({ key: s.key, name: s.name, note: s.own ? 'Your own Yozora server' : 'Third-party player', down: up[s.key] === false }))]
 
   return (
-    <div className="mx-auto max-w-3xl px-4 pb-10 pt-24 sm:px-6">
+    <div className="mx-auto max-w-3xl px-4 pb-10 pt-6 sm:px-6">
       <div className="mb-6 flex items-end justify-between gap-3">
         <h1 className="text-3xl font-extrabold"><span className="text-grad">Settings</span></h1>
         <span className={'flex items-center gap-1.5 text-sm transition-opacity ' + (status ? 'opacity-100' : 'opacity-0') + (status === 'failed' ? ' text-amber-300' : ' text-emerald-300')}>
@@ -85,19 +85,19 @@ export default function SettingsPage() {
                 <p className="truncate text-sm text-zinc-400">{me.sub}</p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <button onClick={() => setEditingMe(true)} className="glass flex items-center gap-2 rounded-full px-4 py-2 text-sm transition hover:bg-white/15"><Pencil size={15} /> {me.kind === 'google' ? 'Edit name' : 'Edit profile'}</button>
-                {isFamily ? <button onClick={() => switchProfile()} className="glass flex items-center gap-2 rounded-full px-4 py-2 text-sm transition hover:bg-white/15"><UserRound size={15} /> Switch profile</button> : null}
-                <button onClick={signOut} className="glass flex items-center gap-2 rounded-full px-4 py-2 text-sm transition hover:bg-white/15"><LogOut size={15} /> Sign out</button>
+                <button onClick={() => setEditingMe(true)} className="glass flex items-center gap-2 rounded-lg px-4 py-2 text-sm transition hover:bg-white/15"><Pencil size={15} /> {me.kind === 'google' ? 'Edit name' : 'Edit profile'}</button>
+                {isFamily ? <button onClick={() => switchProfile()} className="glass flex items-center gap-2 rounded-lg px-4 py-2 text-sm transition hover:bg-white/15"><UserRound size={15} /> Switch profile</button> : null}
+                <button onClick={signOut} className="glass flex items-center gap-2 rounded-lg px-4 py-2 text-sm transition hover:bg-white/15"><LogOut size={15} /> Sign out</button>
               </div>
               {editingMe ? <ProfileEditor mode="edit" self onClose={() => setEditingMe(false)} /> : null}
             </div>
           ) : (
             <div>
               <div className="flex flex-wrap items-center gap-3">
-                <button onClick={signIn} className="flex items-center gap-3 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-zinc-800 transition hover:scale-[1.03]">
+                <button onClick={signIn} className="flex items-center gap-3 rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-zinc-800 transition hover:scale-[1.03]">
                   <GoogleG /> Continue with Google
                 </button>
-                <Link href="/login/" className="glass flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition hover:bg-white/15"><Users size={15} /> Family sign in</Link>
+                <Link href="/login/" className="glass flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition hover:bg-white/15"><Users size={15} /> Family sign in</Link>
                 <Link href="/signup/" className="text-sm text-zinc-400 underline-offset-2 transition hover:text-blossom-400 hover:underline">Create account</Link>
               </div>
               {authError ? <p className="mt-3 text-sm text-amber-300/90">{authError}</p> : null}
@@ -173,10 +173,10 @@ export default function SettingsPage() {
         </Section>
 
         <Section icon={Languages} title="Default audio" hint="Used when you press Watch from a poster or the Hero banner.">
-          <div className="glass relative inline-flex rounded-full p-1">
+          <div className="relative inline-flex rounded-lg border border-white/[.07] bg-white/[.03] p-0.5">
             {[['sub', 'Subbed'], ['dub', 'Dubbed']].map(([k, label]) => (
-              <button key={k} onClick={() => save({ lang: k })} className={'relative rounded-full px-6 py-2 text-sm font-semibold transition ' + (settings.lang === k ? 'text-white' : 'text-zinc-400')}>
-                {settings.lang === k ? <motion.span layoutId="setlang" className="absolute inset-0 rounded-full bg-blossom-500" transition={{ type: 'spring', stiffness: 420, damping: 34 }} /> : null}
+              <button key={k} onClick={() => save({ lang: k })} className={'relative rounded-lg px-6 py-2 text-sm font-semibold transition ' + (settings.lang === k ? 'text-white' : 'text-zinc-400')}>
+                {settings.lang === k ? <motion.span layoutId="setlang" className="absolute inset-0 rounded-md bg-blossom-500" transition={{ type: 'spring', stiffness: 420, damping: 34 }} /> : null}
                 <span className="relative">{label}</span>
               </button>
             ))}
@@ -189,11 +189,11 @@ export default function SettingsPage() {
           ) : confirmClear ? (
             <div className="flex flex-wrap items-center gap-3 text-sm">
               <span className="text-zinc-300">{user ? 'Delete your history from this device and your account?' : 'Delete your history from this device?'}</span>
-              <button onClick={async () => { await clearWatchHistory(); setConfirmClear(false); setCleared(true); setTimeout(() => setCleared(false), 2500) }} className="rounded-full bg-blossom-500 px-4 py-2 font-semibold transition hover:scale-105">Delete</button>
-              <button onClick={() => setConfirmClear(false)} className="glass rounded-full px-4 py-2 transition hover:bg-white/15">Cancel</button>
+              <button onClick={async () => { await clearWatchHistory(); setConfirmClear(false); setCleared(true); setTimeout(() => setCleared(false), 2500) }} className="rounded-lg bg-blossom-500 px-4 py-2 font-semibold transition hover:scale-105">Delete</button>
+              <button onClick={() => setConfirmClear(false)} className="glass rounded-lg px-4 py-2 transition hover:bg-white/15">Cancel</button>
             </div>
           ) : (
-            <button onClick={() => setConfirmClear(true)} className="glass rounded-full px-4 py-2 text-sm transition hover:bg-white/15">Clear watch history</button>
+            <button onClick={() => setConfirmClear(true)} className="glass rounded-lg px-4 py-2 text-sm transition hover:bg-white/15">Clear watch history</button>
           )}
         </Section>
 

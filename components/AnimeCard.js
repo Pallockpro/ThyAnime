@@ -1,53 +1,51 @@
 'use client'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
-import { Play, Star } from 'lucide-react'
+import { Play, Star, Tv } from 'lucide-react'
 import { animeHref, STATUS_LABEL } from '../lib/api'
 
+// status → dot colour (airing = green, finished = blue, upcoming = amber)
+const DOT = { RELEASING: 'bg-emerald-400', FINISHED: 'bg-sky-400', NOT_YET_RELEASED: 'bg-amber-400', HIATUS: 'bg-zinc-400', CANCELLED: 'bg-red-400' }
+
 export default function AnimeCard({ a, i = 0, href, sub }) {
-  const glow = a.color || 'rgb(var(--b500))'
+  const meta = [
+    a.format ? a.format.replace('_', ' ') : null,
+    a.year || null,
+  ].filter(Boolean)
   return (
     <motion.div
-      initial={{ opacity: 0, y: 26 }}
+      initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-30px' }}
-      transition={{ delay: (i % 6) * 0.05, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-      whileHover={{ y: -8 }}
+      viewport={{ once: true, margin: '-20px' }}
+      transition={{ delay: (i % 6) * 0.03, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       className="group relative w-full"
     >
       <Link href={href || animeHref(a)} className="block outline-none">
-        <div className="relative aspect-[2/3] overflow-hidden rounded-xl bg-plum ring-1 ring-white/10 transition-shadow duration-300 group-hover:ring-blossom-500/60"
-          style={{ '--g': glow }}>
+        <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-plum ring-1 ring-white/[.06] transition duration-200 group-hover:ring-blossom-500/70 group-focus-visible:ring-2 group-focus-visible:ring-blossom-500">
           {a.cover ? (
             <img src={a.cover} alt={a.title} loading="lazy" referrerPolicy="no-referrer"
-              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110" />
+              className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.04] group-hover:brightness-75" />
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-plum to-ink text-4xl text-blossom-400">{a.title?.[0]}</div>
+            <div className="flex h-full w-full items-center justify-center text-4xl font-bold text-blossom-400">{a.title?.[0]}</div>
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent opacity-80 transition-opacity group-hover:opacity-100" />
-          {a.score ? (
-            <span className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-xs font-medium backdrop-blur">
-              <Star size={11} className="fill-yellow-400 text-yellow-400" />{(a.score / 10).toFixed(1)}
+          <span className="absolute inset-0 flex items-center justify-center opacity-0 transition duration-200 group-hover:opacity-100">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-blossom-500 text-white shadow-lg shadow-black/40">
+              <Play size={18} className="ml-0.5 fill-white" />
             </span>
-          ) : null}
-          {a.format ? (
-            <span className="absolute right-2 top-2 rounded-full bg-blossom-500/90 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white">
-              {a.format.replace('_', ' ')}
-            </span>
-          ) : null}
-          <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-all duration-300 group-hover:opacity-100">
-            <span className="flex h-14 w-14 scale-75 items-center justify-center rounded-full bg-blossom-500 text-white shadow-[0_0_40px_var(--g)] transition-transform duration-300 group-hover:scale-100">
-              <Play size={22} className="ml-0.5 fill-white" />
-            </span>
-          </div>
-          {a.episodes ? (
-            <span className="absolute bottom-2 left-2 text-[11px] font-medium text-zinc-200">{a.episodes} eps</span>
-          ) : a.status === 'RELEASING' ? (
-            <span className="absolute bottom-2 left-2 text-[11px] font-medium text-emerald-300">Airing</span>
+          </span>
+          {sub ? (
+            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent px-2 pb-1.5 pt-6 text-[11px] font-semibold text-white">{sub}</span>
           ) : null}
         </div>
-        <h3 className="mt-2.5 line-clamp-2 text-sm font-medium leading-snug text-zinc-100 transition-colors group-hover:text-blossom-400">{a.title}</h3>
-        <p className="mt-0.5 text-xs text-zinc-500">{sub || [a.year, STATUS_LABEL[a.status]].filter(Boolean).join(' · ')}</p>
+        <h3 className="mt-2 flex items-start gap-1.5 text-[13px] font-semibold leading-snug text-zinc-100 transition-colors group-hover:text-blossom-400">
+          {DOT[a.status] ? <span title={STATUS_LABEL[a.status]} className={'mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full ' + DOT[a.status]} /> : null}
+          <span className="line-clamp-1">{a.title}</span>
+        </h3>
+        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-medium text-zinc-500">
+          {meta.map((m) => <span key={m}>{m}</span>)}
+          {a.episodes ? <span className="flex items-center gap-0.5"><Tv size={11} />{a.episodes}</span> : null}
+          {a.score ? <span className="flex items-center gap-0.5"><Star size={11} />{a.score}</span> : null}
+        </p>
       </Link>
     </motion.div>
   )

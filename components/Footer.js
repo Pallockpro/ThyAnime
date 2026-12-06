@@ -1,18 +1,43 @@
 import Link from 'next/link'
+import { Wordmark } from './Logo'
+
+const COLS = [
+  ['Browse', [['Trending', '/search/?sort=TRENDING_DESC'], ['Popular', '/search/?sort=POPULARITY_DESC'], ['Top rated', '/search/?sort=SCORE_DESC'], ['Movies', '/search/?format=MOVIE']]],
+  ['Site', [['News & schedule', '/news/'], ['Settings', '/settings/'], ['Search', '/search/']]],
+  ['Data', [['AniList', 'https://anilist.co'], ['Kitsu', 'https://kitsu.app'], ['Jikan', 'https://jikan.moe']]],
+]
 
 export default function Footer() {
   return (
-    <footer className="relative z-10 mt-20 border-t border-white/5 py-10 text-center text-sm text-zinc-500">
-      <p className="text-grad text-base font-semibold">ThyAnime</p>
-      <p className="mt-2">Metadata from AniList · backups Kitsu, YumeList &amp; Jikan (MyAnimeList)</p>
-      <p className="mt-1 text-xs text-zinc-600">ThyAnime hosts no video files. Players are provided by third-party servers.</p>
-      <p className="mt-3 space-x-4">
-        <a className="hover:text-blossom-400 transition-colors" href="https://anilist.co" target="_blank" rel="noreferrer">AniList</a>
-        <a className="hover:text-blossom-400 transition-colors" href="https://kitsu.app" target="_blank" rel="noreferrer">Kitsu</a>
-        <a className="hover:text-blossom-400 transition-colors" href="https://jikan.moe" target="_blank" rel="noreferrer">Jikan</a>
-        <Link className="hover:text-blossom-400 transition-colors" href="/news/">News</Link>
-        <Link className="hover:text-blossom-400 transition-colors" href="/settings/">Settings</Link>
-      </p>
+    <footer className="relative z-10 mt-16 border-t border-white/[.06] bg-panel/60">
+      <div className="mx-auto flex max-w-[1600px] flex-col gap-8 px-4 py-10 sm:px-6 md:flex-row md:justify-between">
+        <div className="max-w-sm">
+          <Wordmark size={30} />
+          <p className="mt-3 text-xs leading-relaxed text-zinc-500">
+            ThyAnime hosts no video files. Players are provided by third-party servers. Metadata from AniList, with Kitsu,
+            YumeList and Jikan (MyAnimeList) as backups.
+          </p>
+        </div>
+        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+          {COLS.map(([head, links]) => (
+            <div key={head}>
+              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">{head}</p>
+              <ul className="mt-3 space-y-2 text-sm">
+                {links.map(([name, href]) => (
+                  <li key={name}>
+                    {href.startsWith('http')
+                      ? <a href={href} target="_blank" rel="noreferrer" className="text-zinc-500 transition-colors hover:text-white">{name}</a>
+                      : <Link href={href} className="text-zinc-500 transition-colors hover:text-white">{name}</Link>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="border-t border-white/[.05]">
+        <p className="mx-auto max-w-[1600px] px-4 py-4 text-xs text-zinc-600 sm:px-6">© {new Date().getFullYear()} ThyAnime</p>
+      </div>
     </footer>
   )
 }
