@@ -47,6 +47,12 @@
             "at": {
               ".validate": "newData.isNumber()"
             },
+            "t": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+            },
+            "d": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+            },
             "$other": {
               ".validate": false
             }
@@ -150,6 +156,12 @@
                 },
                 "at": {
                   ".validate": "newData.isNumber()"
+                },
+                "t": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+                },
+                "d": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
                 },
                 "$other": {
                   ".validate": false

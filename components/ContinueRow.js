@@ -46,6 +46,12 @@ function ContinueCard({ h, i }) {
             </span>
           </span>
         </span>
+        {/* how far into the episode you are (saved by the Yozora player) */}
+        {h.t > 0 && h.d > 0 ? (
+          <span className="absolute inset-x-0 bottom-0 h-[3px] bg-white/10" aria-hidden="true">
+            <span className="block h-full bg-blossom-500" style={{ width: Math.min(100, (h.t / h.d) * 100) + '%' }} />
+          </span>
+        ) : null}
       </Link>
     </motion.div>
   )

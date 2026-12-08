@@ -240,10 +240,18 @@ export default function AuthProvider({ children }) {
     remoteKeys.current = []
 
     // every local "watch" is mirrored to the account (and anything pushed out of the newest 20 is removed)
+    // The spot in an episode (t / d) is written separately from the entry itself: if the database rules haven't been
+    // republished to allow it yet, only that second write is refused and the episode still syncs.
+    const core = (x) => { const { t, d, ...c } = x; return c }
+    const spots = (xs) => {
+      const p = {}
+      for (const x of xs) if (x.t !== undefined) { p[histKey(x) + '/t'] = x.t; if (x.d) p[histKey(x) + '/d'] = x.d }
+      return Object.keys(p).length ? update(hbase, p) : null
+    }
     setHistoryHook((entry, list) => {
-      const patch = { [histKey(entry)]: entry }
+      const patch = { [histKey(entry)]: core(entry) }
       for (const k of remoteKeys.current) if (!list.some((x) => histKey(x) === k)) patch[k] = null
-      update(hbase, patch).catch(() => {})
+      update(hbase, patch).then(() => spots([entry])).catch(() => {})
     })
 
     const off = onValue(hbase, (snap) => {
@@ -258,10 +266,10 @@ export default function AuthProvider({ children }) {
           if (!cur || (x.at || 0) > (cur.at || 0)) byKey.set(k, x)
         }
         const merged = replaceHistory([...byKey.values()])
-        const patch = {}
-        for (const x of merged) { const r = v[histKey(x)]; if (!r || (r.at || 0) < (x.at || 0)) patch[histKey(x)] = x }
+        const patch = {}, newer = []
+        for (const x of merged) { const r = v[histKey(x)]; if (!r || (r.at || 0) < (x.at || 0)) { patch[histKey(x)] = core(x); newer.push(x) } }
         for (const k of Object.keys(v)) if (!merged.some((x) => histKey(x) === k)) patch[k] = null
-        if (Object.keys(patch).length) update(hbase, patch).catch(() => {})
+        if (Object.keys(patch).length) update(hbase, patch).then(() => spots(newer)).catch(() => {})
         first = false
       } else {
         replaceHistory(remote)

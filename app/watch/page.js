@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { ChevronLeft, ChevronRight, ArrowLeft, Server, AlertTriangle, Search, Captions, Mic, Play, Star } from 'lucide-react'
-import { api, animeHref, fmtScore, isSingleEpisode, pushHistory, setLang, singleLabel, STATUS_LABEL, watchHref } from '../../lib/api'
+import { api, animeHref, fmtScore, isSingleEpisode, pushHistory, resumeAt, setLang, singleLabel, STATUS_LABEL, watchHref } from '../../lib/api'
 import { SERVERS, buildEmbed, getSessionServer, setSessionServer } from '../../lib/servers'
 import { useAuth } from '../../components/AuthProvider'
 import { useServerStatus } from '../../lib/useServerStatus'
@@ -49,7 +49,77 @@ function WatchInner() {
   const usable = avail.filter((s) => up[s.key] !== false)
   const wanted = sp.get('srv') || sess || settings.server
   const server = usable.find((s) => s.key === wanted) || usable[0] || avail[0] || null
-  const src = server ? buildEmbed(server, params) : null
+  // Yozora (own server) starts where you left off: the spot the player asked for when it switched episode / language
+  // itself, otherwise the one saved in "continue watching" (so it also resumes on another device). Worked out once per
+  // episode, so saving new progress never reloads the player.
+  const frame = useRef(null)
+  const asked = useRef(null) // { ep, lang, t, at } from the player's last 'thyanime-go'
+  const start = useRef({ k: '', t: 0 })
+  const startKey = (server ? server.key : '') + '-' + (id || 'm' + malParam) + '-' + ep + '-' + lang
+  if (start.current.k !== startKey) {
+    const q = asked.current
+    const t = !server || !server.own ? 0
+      : q && q.ep === ep && q.lang === lang && Date.now() - q.at < 15000 ? q.t
+      : resumeAt(id, malParam, ep)
+    start.current = { k: startKey, t }
+  }
+  const base = server ? buildEmbed(server, params) : null
+  const src = base && start.current.t > 5 ? base + (base.includes('?') ? '&' : '?') + 't=' + start.current.t : base
+
+  // ── link with the Yozora player (see /docs on the server → "Keeping your page in step") ──
+  // The player says 'thyanime-ready'; we answer 'thyanime-host', and from then on it reports where you are
+  // ('thyanime-progress') and hands its own episode / language switches to this page ('thyanime-go'), so the address,
+  // the episode list and "Continue watching" follow it.
+  const live = useRef({})
+  live.current = { a, id, malParam, mal, ep, lang, aniId: id || (a && a.id) || 0, own: !!(server && server.own), srv: sp.get('srv') }
+  const spot = useRef(null) // { entry, synced }: the last position the player reported, and whether the account has it
+  const lastSync = useRef(0)
+  const saveSpot = (s, sync) => {
+    pushHistory(s.entry, sync) // this browser every time, the account at most every 30 s (or on pause / leaving)
+    if (sync) { lastSync.current = Date.now(); s.synced = true }
+  }
+  const onMsg = useRef(null)
+  onMsg.current = (e) => {
+    const L = live.current, d = e.data
+    if (!L.own || !d || typeof d !== 'object' || !frame.current || e.source !== frame.current.contentWindow) return
+    if (L.aniId && d.id && d.id !== L.aniId) return
+    if (d.type === 'thyanime-ready') {
+      e.source.postMessage({ type: 'thyanime-host', v: 1, nav: true }, e.origin || '*')
+    } else if (d.type === 'thyanime-progress') {
+      if (d.ep !== L.ep || d.lang !== L.lang) return // an older page in the frame saying goodbye
+      const A = L.a
+      if (!A || (L.id ? A.id !== L.id : A.malId !== L.malParam)) return // this anime's details haven't loaded yet
+      const t = Math.max(0, Math.floor(+d.t || 0)), dur = Math.max(0, Math.floor(+d.d || 0))
+      const s = { entry: { id: L.id || A.id || undefined, mal: L.mal || undefined, ep: L.ep, lang: L.lang, title: A.title, cover: A.cover, t, d: dur || undefined }, synced: false }
+      spot.current = s
+      const now = Date.now()
+      saveSpot(s, d.flush ? now - lastSync.current > 2000 : now - lastSync.current > 30000)
+    } else if (d.type === 'thyanime-go') {
+      const n = Math.floor(+d.ep), l = d.lang === 'dub' ? 'dub' : 'sub'
+      if (!(n >= 1) || (n === L.ep && l === L.lang)) return
+      asked.current = { ep: n, lang: l, t: Math.max(0, Math.floor(+d.t || 0)), at: Date.now() }
+      if (l !== L.lang) setLang(l)
+      router.push(watchHref(L.aniId, n, l, L.mal) + (L.srv ? '&srv=' + encodeURIComponent(L.srv) : ''))
+    }
+  }
+  useEffect(() => {
+    const h = (e) => onMsg.current && onMsg.current(e)
+    // leaving the page / the tab: make sure the account has the latest spot
+    const flush = () => { const s = spot.current; if (s && !s.synced) saveSpot(s, true) }
+    const vis = () => { if (document.visibilityState === 'hidden') flush() }
+    window.addEventListener('message', h)
+    window.addEventListener('pagehide', flush)
+    document.addEventListener('visibilitychange', vis)
+    return () => { window.removeEventListener('message', h); window.removeEventListener('pagehide', flush); document.removeEventListener('visibilitychange', vis); flush() }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  // another anime in the same page: give the account the old one's last spot. (A new episode of the same anime needs
+  // nothing: "continue watching" keeps one entry per anime, and it is about to move on to the new episode.)
+  useEffect(() => () => { const s = spot.current; if (s && !s.synced) saveSpot(s, true); spot.current = null }, [id, malParam]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { spot.current = null }, [ep, lang])
+  const hello = () => {
+    // in case the player's hello came before this page was listening
+    try { if (server && server.own && frame.current && frame.current.contentWindow) frame.current.contentWindow.postMessage({ type: 'thyanime-host', v: 1, nav: true }, '*') } catch (err) {}
+  }
 
   useEffect(() => { setLoaded(false) }, [id, mal, ep, lang, server && server.key])
   useEffect(() => {
@@ -86,7 +156,7 @@ function WatchInner() {
               <>
                 {!loaded ? <div className="shimmer absolute inset-0 flex items-center justify-center"><span className="h-10 w-10 animate-spin rounded-full border-4 border-blossom-500 border-t-transparent" /></div> : null}
                 {/* No sandbox attribute on purpose: MegaPlay (and most embed players) refuse sandboxed iframes. */}
-                <iframe key={(server ? server.key : '') + '-' + id + '-' + mal + '-' + ep + '-' + lang} src={src} onLoad={() => setLoaded(true)}
+                <iframe ref={frame} key={(server ? server.key : '') + '-' + id + '-' + mal + '-' + ep + '-' + lang} src={src} onLoad={() => { setLoaded(true); hello() }}
                   allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen
                   className="absolute inset-0 h-full w-full border-0" title="Player" />
               </>
