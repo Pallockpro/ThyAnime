@@ -1,5 +1,5 @@
 // The ThyAnime logo: a little TV with cat ears and a play button.
-// The body follows the site theme's accent (Slime = cyan/blue, OG = pink) through the CSS variables in app/globals.css.
+// The body follows the site theme's accent (Mono = white, Slime = cyan/blue, OG = pink) through the CSS variables in app/globals.css.
 // Tab icons and the iPhone icon are generated from the same shape (lib/logo-data.js, app/apple-icon.png, public/logo.svg).
 // `sparkle` / `bubbles` are accepted for older call sites and ignored.
 const BODY = 'M14 22.5 11.6 9.8c-.3-1.6 1.5-2.7 2.8-1.7L25.2 16.5h13.6l10.8-8.4c1.3-1 3.1.1 2.8 1.7L50 22.5c3.7 1.6 6 5.2 6 9.4v13.6c0 5.8-4.7 10.5-10.5 10.5h-27C12.7 56 8 51.3 8 45.5V31.9c0-4.2 2.3-7.8 6-9.4Z'
@@ -11,7 +11,7 @@ export default function Logo({ size = 28, className = '', title, sparkle, bubble
     <svg width={size} height={size} viewBox="0 0 64 64" className={className}
       role={title ? 'img' : undefined} aria-label={title || undefined} aria-hidden={title ? undefined : true} focusable="false">
       <path d={BODY} style={{ fill: 'rgb(var(--b500))' }} />
-      <path d={PLAY} fill="#fff" />
+      <path d={PLAY} style={{ fill: 'rgb(var(--on-accent))' }} />
     </svg>
   )
 }

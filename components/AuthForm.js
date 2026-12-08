@@ -58,7 +58,7 @@ export default function AuthForm({ mode }) {
     if (r.warning) setNote(r.warning)
   }
 
-  const tab = (on) => 'flex-1 rounded-md px-4 py-2 text-center text-sm font-semibold transition ' + (on ? 'bg-blossom-500 text-white' : 'text-zinc-400 hover:text-white')
+  const tab = (on) => 'flex-1 rounded-md px-4 py-2 text-center text-sm font-semibold transition ' + (on ? 'bg-blossom-500 text-on-accent' : 'text-zinc-400 hover:text-white')
 
   return (
     <div className="mx-auto flex min-h-[80vh] max-w-md flex-col justify-center px-4 pb-16 pt-10">
@@ -106,7 +106,7 @@ export default function AuthForm({ mode }) {
           {error ? <p className="text-sm text-amber-300/90">{error}</p> : null}
           {note ? <p className="text-sm text-amber-300/90">{note}</p> : null}
 
-          <button type="submit" disabled={busy} className="w-full rounded-lg bg-blossom-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blossom-400 disabled:opacity-60">
+          <button type="submit" disabled={busy} className="w-full rounded-lg bg-blossom-500 px-5 py-3 text-sm font-semibold text-on-accent transition hover:bg-blossom-400 disabled:opacity-60">
             {busy ? (signup ? 'Creating…' : 'Signing in…') : signup ? 'Create family account' : 'Sign in to family'}
           </button>
         </form>

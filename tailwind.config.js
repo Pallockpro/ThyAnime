@@ -10,7 +10,7 @@ module.exports = {
       colors: {
         panel: 'rgb(var(--panel) / <alpha-value>)',
         line: 'rgb(var(--line) / <alpha-value>)',
-        // every colour is a CSS variable (see app/globals.css) so the whole site can switch accent: Slime (default) / OG
+        // every colour is a CSS variable (see app/globals.css) so the whole site can switch accent: Mono (default) / Slime / OG
         ink: 'rgb(var(--ink) / <alpha-value>)',
         plum: 'rgb(var(--plum) / <alpha-value>)',
         blossom: {
@@ -21,6 +21,8 @@ module.exports = {
         },
         accent: 'rgb(var(--accent) / <alpha-value>)',
         accent2: 'rgb(var(--accent2) / <alpha-value>)',
+        // text/icons on top of an accent fill (bg-blossom-500 etc.): white for Slime/OG, near-black for Mono
+        'on-accent': 'rgb(var(--on-accent) / <alpha-value>)',
       },
       keyframes: {
         shimmer: { '100%': { transform: 'translateX(100%)' } },

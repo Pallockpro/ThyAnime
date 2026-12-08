@@ -116,7 +116,7 @@ function Schedule() {
       <div className="no-scrollbar -mx-1 mb-3 flex gap-1 overflow-x-auto px-1">
         {days.map((d) => (
           <button key={d.k} onClick={() => setDay(d.k)}
-            className={'shrink-0 rounded-md px-2.5 py-1.5 text-left transition ' + (day === d.k ? 'bg-blossom-500 text-white' : 'text-zinc-400 hover:bg-white/[.05] hover:text-white')}>
+            className={'shrink-0 rounded-md px-2.5 py-1.5 text-left transition ' + (day === d.k ? 'bg-blossom-500 text-on-accent' : 'text-zinc-400 hover:bg-white/[.05] hover:text-white')}>
             <span className="block text-xs font-bold">{d.name}</span>
             <span className={'block text-[10px] ' + (day === d.k ? 'text-white/80' : 'text-zinc-600')}>{d.date}</span>
           </button>
@@ -184,7 +184,7 @@ export default function Home() {
     <div className="flex h-[60vh] flex-col items-center justify-center gap-4 px-4 text-center">
       <p className="text-lg text-zinc-300">Couldn’t load anime right now.</p>
       <p className="text-sm text-zinc-500">{err}</p>
-      <button onClick={() => setTick((t) => t + 1)} className="rounded-lg bg-blossom-500 px-5 py-2.5 text-sm font-semibold transition hover:bg-blossom-600">Try again</button>
+      <button onClick={() => setTick((t) => t + 1)} className="rounded-lg bg-blossom-500 px-5 py-2.5 text-sm font-semibold text-on-accent transition hover:bg-blossom-600">Try again</button>
     </div>
   )
 

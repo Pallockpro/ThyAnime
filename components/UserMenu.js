@@ -34,7 +34,7 @@ export default function UserMenu() {
           <Avatar avatar={me.avatar} photo={me.photo} name={me.name} size={36} />
         </button>
       ) : (
-        <Link href="/login/" className="flex h-9 items-center gap-2 rounded-lg bg-blossom-500 px-3.5 text-sm font-semibold text-white transition hover:bg-blossom-600">
+        <Link href="/login/" className="flex h-9 items-center gap-2 rounded-lg bg-blossom-500 px-3.5 text-sm font-semibold text-on-accent transition hover:bg-blossom-600">
           <LogIn size={16} /><span className="hidden sm:inline">Sign in</span>
         </Link>
       )}

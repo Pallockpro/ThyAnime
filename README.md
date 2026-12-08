@@ -51,7 +51,8 @@ Settings → Secrets and variables → Actions → **Variables**: `THY_SERVER` (
   (`presence/<visitor>/<tab>` + `onDisconnect`). Several tabs in one browser count once. Needs the updated database rules.
 - **Data source** (Settings) — Automatic (AniList → Kitsu → YumeList → Jikan) or pick one first; the rest stay as fallbacks. Synced to the account.
 - **Logo** — `components/Logo.js` (inline SVG, follows the theme colours) and the tab icon (`lib/logo-data.js`, switches with the theme); `public/logo.svg` is a standalone copy, `app/apple-icon.png` is the iPhone home-screen icon.
-- **Site theme** — Settings → Site theme: **Slime theme** (cyan & blue, the default) or **OG site theme** (the original pink & purple). All colours are CSS variables in `app/globals.css` (`:root` = Slime, `[data-theme='og']` = OG), chosen per device (`localStorage` `thy_theme`, see `lib/theme.js`).
+- **Site theme** — Settings → Site theme: **Mono theme** (black, white & gray, the default), **Slime theme** (cyan & blue) or **OG site theme** (the original pink & purple). All colours are CSS variables in `app/globals.css` (`[data-theme='mono']`, `:root` = Slime, `[data-theme='og']`), chosen per device (`localStorage` `thy_theme`, see `lib/theme.js`). Text and icons on accent-coloured buttons use `text-on-accent` (white on Slime/OG, black on Mono).
+- **Browse** (`app/search/page.js`) — infinite scroll: the next page loads automatically before you reach the bottom, and only full rows are shown while more are coming, so there are no half-empty rows.
 - **Site banner** — `config/banner` in Firebase: `Text` (+ `Text2`…`Text5`), `Visible` and `rotations` (true/false). Off = shows `Text` only; on = rotates through the non-blank texts every 10 s and loops. The X hides it for 1 hour (per browser).
 - **Maintenance mode** — toggle `config/maintenance/enabled` in the Firebase console. Admin emails can bypass it.
 

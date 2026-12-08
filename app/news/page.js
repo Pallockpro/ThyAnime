@@ -22,7 +22,7 @@ function Err({ msg, onRetry }) {
   return (
     <div className="glass mx-auto mt-6 max-w-xl rounded-2xl p-6 text-center">
       <p className="text-sm text-zinc-300">{msg}</p>
-      <button onClick={onRetry} className="mt-4 inline-flex items-center gap-2 rounded-lg bg-blossom-500 px-5 py-2 text-sm font-medium text-white transition hover:brightness-110"><RefreshCw size={14} /> Retry</button>
+      <button onClick={onRetry} className="mt-4 inline-flex items-center gap-2 rounded-lg bg-blossom-500 px-5 py-2 text-sm font-medium text-on-accent transition hover:brightness-110"><RefreshCw size={14} /> Retry</button>
     </div>
   )
 }
@@ -32,7 +32,7 @@ function Toggle({ on, onChange, children }) {
     <label className="flex cursor-pointer select-none items-center gap-2 text-sm text-zinc-300">
       <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)}
         className={'relative h-5 w-9 rounded-full transition ' + (on ? 'bg-blossom-500' : 'bg-white/15')}>
-        <span className={'absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ' + (on ? 'left-[18px]' : 'left-0.5')} />
+        <span className={'absolute top-0.5 h-4 w-4 rounded-full transition-all ' + (on ? 'left-[18px] bg-on-accent' : 'left-0.5 bg-white')} />
       </button>
       {children}
     </label>
@@ -116,7 +116,7 @@ function Schedule({ now }) {
       <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
         {days.map((d, i) => (
           <button key={i} onClick={() => setSel(i)}
-            className={'relative shrink-0 rounded-2xl px-4 py-2 text-center transition ' + (sel === i ? 'text-white' : 'glass text-zinc-400 hover:text-white')}>
+            className={'relative shrink-0 rounded-2xl px-4 py-2 text-center transition ' + (sel === i ? 'text-on-accent' : 'glass text-zinc-400 hover:text-white')}>
             {sel === i ? <motion.span layoutId="daypill" className="absolute inset-0 rounded-2xl bg-gradient-to-br from-blossom-500 to-accent" transition={{ type: 'spring', stiffness: 400, damping: 34 }} /> : null}
             <span className="relative block text-sm font-semibold">{label(d, i)}</span>
             <span className="relative block text-[11px] opacity-80">{d.toLocaleDateString([], { month: 'short', day: 'numeric' })}{rows ? ' · ' + counts[i] : ''}</span>
@@ -216,7 +216,7 @@ function Soon() {
     return n !== null && n >= 0 ? lbl + (n === 0 ? ' · today' : n === 1 ? ' · tomorrow' : ' · in ' + n + ' days') : lbl
   }, [])
 
-  const chip = (on) => 'relative rounded-lg px-4 py-1.5 text-sm font-medium transition ' + (on ? 'text-white' : 'text-zinc-400 hover:text-white')
+  const chip = (on) => 'relative rounded-lg px-4 py-1.5 text-sm font-medium transition ' + (on ? 'text-on-accent' : 'text-zinc-400 hover:text-white')
   return (
     <div>
       <div className="flex flex-wrap gap-2">
@@ -267,7 +267,7 @@ export default function News() {
       <div className="no-scrollbar -mx-4 mb-6 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
         {TABS.map(([k, name, Icon]) => (
           <button key={k} onClick={() => pick(k)}
-            className={'relative flex shrink-0 items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition ' + (tab === k ? 'text-white' : 'border border-white/[.07] bg-white/[.03] text-zinc-300 hover:text-white')}>
+            className={'relative flex shrink-0 items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition ' + (tab === k ? 'text-on-accent' : 'border border-white/[.07] bg-white/[.03] text-zinc-300 hover:text-white')}>
             {tab === k ? <motion.span layoutId="newstab" className="absolute inset-0 rounded-lg bg-blossom-500" transition={{ type: 'spring', stiffness: 400, damping: 34 }} /> : null}
             <Icon size={16} className="relative" /><span className="relative">{name}</span>
           </button>

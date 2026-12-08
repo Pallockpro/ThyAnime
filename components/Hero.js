@@ -52,7 +52,7 @@ export default function Hero({ items }) {
       {/* top bar: label + pager */}
       <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between p-3 sm:p-5">
         <span className="flex items-center gap-2 rounded-md bg-black/40 py-1 pl-1 pr-2.5 text-[11px] font-bold uppercase tracking-wider text-white ring-1 ring-inset ring-white/10 backdrop-blur">
-          <span className="rounded bg-blossom-500 px-1.5 py-0.5 tabular-nums">#{i + 1}</span> Spotlight
+          <span className="rounded bg-blossom-500 px-1.5 py-0.5 tabular-nums text-on-accent">#{i + 1}</span> Spotlight
         </span>
         {n > 1 ? (
           <div className="flex items-center gap-1.5">
@@ -96,8 +96,8 @@ export default function Hero({ items }) {
             <div className="mt-5 flex flex-wrap gap-2">
               {a.id || a.malId ? (
                 <Link href={watchHref(a.id, 1, getLang(), a.malId)}
-                  className="flex items-center gap-2 rounded-lg bg-blossom-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blossom-500/25 transition hover:bg-blossom-600">
-                  <Play size={15} className="fill-white" /> Watch now
+                  className="flex items-center gap-2 rounded-lg bg-blossom-500 px-5 py-2.5 text-sm font-semibold text-on-accent shadow-lg shadow-blossom-500/25 transition hover:bg-blossom-600">
+                  <Play size={15} className="fill-current" /> Watch now
                 </Link>
               ) : null}
               <Link href={animeHref(a)} className="flex items-center gap-2 rounded-lg bg-white/10 px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-inset ring-white/15 backdrop-blur transition hover:bg-white/[.16]">

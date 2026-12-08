@@ -9,7 +9,7 @@ export default function Avatar({ avatar, photo, name = '', size = 40, rounded = 
   }
   if (noAvatar) {
     return (
-      <span style={{ width: size, height: size, fontSize: size * 0.45 }} className={'flex shrink-0 items-center justify-center bg-blossom-500 font-bold text-white ' + rounded + ' ' + className}>
+      <span style={{ width: size, height: size, fontSize: size * 0.45 }} className={'flex shrink-0 items-center justify-center bg-blossom-500 font-bold text-on-accent ' + rounded + ' ' + className}>
         {(name || '?').trim().charAt(0).toUpperCase()}
       </span>
     )

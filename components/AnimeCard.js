@@ -35,8 +35,8 @@ export default function AnimeCard({ a, i = 0, href, sub }) {
             </span>
           ) : null}
           <span className="absolute inset-0 flex items-center justify-center opacity-0 transition duration-200 group-hover:opacity-100">
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-blossom-500 text-white shadow-lg shadow-black/40">
-              <Play size={18} className="ml-0.5 fill-white" />
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-blossom-500 text-on-accent shadow-lg shadow-black/40">
+              <Play size={18} className="ml-0.5 fill-current" />
             </span>
           </span>
           {sub ? (

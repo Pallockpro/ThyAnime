@@ -126,7 +126,7 @@ export default function ProfileEditor({ mode = 'edit', profile, self = false, on
         {err ? <p className="mt-4 text-sm text-amber-300/90">{err}</p> : null}
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <button type="submit" disabled={!!busy || !name.trim()} className="rounded-lg bg-blossom-500 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-blossom-400 disabled:opacity-50">
+          <button type="submit" disabled={!!busy || !name.trim()} className="rounded-lg bg-blossom-500 px-6 py-2.5 text-sm font-semibold text-on-accent transition hover:bg-blossom-400 disabled:opacity-50">
             {busy === 'save' ? 'Saving…' : mode === 'create' ? 'Create profile' : 'Save'}
           </button>
           <button type="button" onClick={onClose} className="glass rounded-lg px-5 py-2.5 text-sm transition hover:bg-white/15">Cancel</button>

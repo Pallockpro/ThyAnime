@@ -12,7 +12,7 @@ import { SOURCES } from '../../lib/api'
 import { yume } from '../../lib/yumelist'
 import { getDb } from '../../lib/firebase'
 import { watchOnlineCount } from '../../lib/presence'
-import { THEMES, getTheme, setTheme } from '../../lib/theme'
+import { THEMES, DEFAULT_THEME, getTheme, setTheme } from '../../lib/theme'
 
 const GoogleG = () => (
   <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden>
@@ -41,7 +41,7 @@ export default function SettingsPage() {
   const [cleared, setCleared] = useState(false)
   const up = useServerStatus()
   const [status, setStatus] = useState('') // '' | 'device' | 'synced' | 'failed'
-  const [theme, setThemeState] = useState('slime')
+  const [theme, setThemeState] = useState(DEFAULT_THEME)
 
   useEffect(() => { document.title = 'Settings — ThyAnime' }, [])
   useEffect(() => { setThemeState(getTheme()) }, [])
@@ -113,7 +113,7 @@ export default function SettingsPage() {
                 <button key={o.key || 'auto'} onClick={() => { if (!o.down) save({ server: o.key }) }} aria-disabled={o.down}
                   title={o.down ? o.name + ' is down right now' : undefined}
                   className={'flex items-start gap-3 rounded-xl p-4 text-left transition ' + (o.down ? 'cursor-not-allowed bg-red-500/10 ring-1 ring-red-500/60' : on ? 'bg-blossom-500/20 ring-1 ring-blossom-500/70' : 'glass hover:bg-white/10')}>
-                  <span className={'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ' + (on ? 'border-blossom-400 bg-blossom-500' : 'border-zinc-600')}>
+                  <span className={'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ' + (on ? 'border-blossom-400 bg-blossom-500 text-on-accent' : 'border-zinc-600')}>
                     {on ? <Check size={12} strokeWidth={4} /> : null}
                   </span>
                   <span className="min-w-0">
@@ -128,21 +128,23 @@ export default function SettingsPage() {
         </Section>
 
 
-        <Section icon={Palette} title="Site theme" hint="The colours of the whole site. Slime (cyan & blue) is the default; you can switch back to the original look any time.">
-          <div className="grid gap-2 sm:grid-cols-2">
+        <Section icon={Palette} title="Site theme" hint="The colours of the whole site. Mono (black & white) is the default; the Slime and original pink looks are still here any time.">
+          <div className="grid gap-2 sm:grid-cols-3">
             {THEMES.map((o) => {
               const on = theme === o.key
               return (
-                <button key={o.key} onClick={() => { setThemeState(setTheme(o.key)); setStatus('device') }}
-                  className={'flex items-start gap-3 rounded-xl p-4 text-left transition ' + (on ? 'bg-blossom-500/20 ring-1 ring-blossom-500/70' : 'glass hover:bg-white/10')}>
-                  <span className={'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ' + (on ? 'border-blossom-400 bg-blossom-500' : 'border-zinc-600')}>
-                    {on ? <Check size={12} strokeWidth={4} /> : null}
+                <button key={o.key} onClick={() => { setThemeState(setTheme(o.key)); setStatus('device') }} aria-pressed={on}
+                  className={'flex flex-col gap-3 rounded-xl p-3 text-left transition ' + (on ? 'bg-blossom-500/20 ring-1 ring-blossom-500/70' : 'glass hover:bg-white/10')}>
+                  <span className="block h-10 w-full rounded-lg ring-1 ring-inset ring-white/15" style={{ background: 'linear-gradient(120deg,' + o.swatch[0] + ',' + o.swatch[1] + ')' }} aria-hidden />
+                  <span className="flex items-start gap-2.5 px-1 pb-0.5">
+                    <span className={'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ' + (on ? 'border-blossom-400 bg-blossom-500 text-on-accent' : 'border-zinc-600')}>
+                      {on ? <Check size={12} strokeWidth={4} /> : null}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex flex-wrap items-center gap-x-1.5 font-semibold">{o.name}{o.key === DEFAULT_THEME ? <span className="rounded bg-white/10 px-1.5 py-px text-[10px] font-bold uppercase tracking-wide text-zinc-300">Default</span> : null}</span>
+                      <span className="block text-xs text-zinc-400">{o.note}</span>
+                    </span>
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold">{o.name}{o.key === 'slime' ? ' · default' : ''}</span>
-                    <span className="block text-xs text-zinc-400">{o.note}</span>
-                  </span>
-                  <span className="mt-0.5 h-6 w-12 shrink-0 rounded-full ring-1 ring-white/20" style={{ background: 'linear-gradient(90deg,' + o.swatch[0] + ',' + o.swatch[1] + ')' }} aria-hidden />
                 </button>
               )
             })}
@@ -158,7 +160,7 @@ export default function SettingsPage() {
               return (
                 <button key={o.key} onClick={() => save({ source: o.key })} disabled={off}
                   className={'flex items-start gap-3 rounded-xl p-4 text-left transition disabled:cursor-not-allowed disabled:opacity-40 ' + (on ? 'bg-blossom-500/20 ring-1 ring-blossom-500/70' : 'glass hover:bg-white/10')}>
-                  <span className={'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ' + (on ? 'border-blossom-400 bg-blossom-500' : 'border-zinc-600')}>
+                  <span className={'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ' + (on ? 'border-blossom-400 bg-blossom-500 text-on-accent' : 'border-zinc-600')}>
                     {on ? <Check size={12} strokeWidth={4} /> : null}
                   </span>
                   <span className="min-w-0">
@@ -175,7 +177,7 @@ export default function SettingsPage() {
         <Section icon={Languages} title="Default audio" hint="Used when you press Watch from a poster or the Hero banner.">
           <div className="relative inline-flex rounded-lg border border-white/[.07] bg-white/[.03] p-0.5">
             {[['sub', 'Subbed'], ['dub', 'Dubbed']].map(([k, label]) => (
-              <button key={k} onClick={() => save({ lang: k })} className={'relative rounded-lg px-6 py-2 text-sm font-semibold transition ' + (settings.lang === k ? 'text-white' : 'text-zinc-400')}>
+              <button key={k} onClick={() => save({ lang: k })} className={'relative rounded-lg px-6 py-2 text-sm font-semibold transition ' + (settings.lang === k ? 'text-on-accent' : 'text-zinc-400')}>
                 {settings.lang === k ? <motion.span layoutId="setlang" className="absolute inset-0 rounded-md bg-blossom-500" transition={{ type: 'spring', stiffness: 420, damping: 34 }} /> : null}
                 <span className="relative">{label}</span>
               </button>
@@ -189,7 +191,7 @@ export default function SettingsPage() {
           ) : confirmClear ? (
             <div className="flex flex-wrap items-center gap-3 text-sm">
               <span className="text-zinc-300">{user ? 'Delete your history from this device and your account?' : 'Delete your history from this device?'}</span>
-              <button onClick={async () => { await clearWatchHistory(); setConfirmClear(false); setCleared(true); setTimeout(() => setCleared(false), 2500) }} className="rounded-lg bg-blossom-500 px-4 py-2 font-semibold transition hover:scale-105">Delete</button>
+              <button onClick={async () => { await clearWatchHistory(); setConfirmClear(false); setCleared(true); setTimeout(() => setCleared(false), 2500) }} className="rounded-lg bg-blossom-500 px-4 py-2 font-semibold text-on-accent transition hover:scale-105">Delete</button>
               <button onClick={() => setConfirmClear(false)} className="glass rounded-lg px-4 py-2 transition hover:bg-white/15">Cancel</button>
             </div>
           ) : (

@@ -41,7 +41,7 @@ function ContinueCard({ h, i }) {
               </span>
               <span className="mt-0.5 block text-[11px] text-zinc-500">{ago(h.at)}</span>
             </span>
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-inset ring-white/10 transition group-hover:bg-blossom-500 group-hover:ring-blossom-500">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-inset ring-white/10 transition group-hover:bg-blossom-500 group-hover:text-on-accent group-hover:ring-blossom-500">
               <Play size={13} className="ml-0.5 fill-current" />
             </span>
           </span>

@@ -11,7 +11,7 @@ const CHUNK = 100
 const DOT = { RELEASING: 'bg-emerald-400', FINISHED: 'bg-sky-400', NOT_YET_RELEASED: 'bg-amber-400', HIATUS: 'bg-zinc-400', CANCELLED: 'bg-red-400' }
 
 function Chip({ children, accent }) {
-  return <span className={'rounded-md px-2.5 py-1 text-xs font-semibold ' + (accent ? 'bg-blossom-500 text-white' : 'border border-white/[.08] bg-white/[.04] text-zinc-300')}>{children}</span>
+  return <span className={'rounded-md px-2.5 py-1 text-xs font-semibold ' + (accent ? 'bg-blossom-500 text-on-accent' : 'border border-white/[.08] bg-white/[.04] text-zinc-300')}>{children}</span>
 }
 
 function AnimeInner() {
@@ -56,7 +56,7 @@ function AnimeInner() {
   if (err) return (
     <div className="flex h-[70vh] flex-col items-center justify-center gap-3 px-4 text-center">
       <p className="text-lg text-zinc-300">Couldn’t load this anime.</p><p className="text-sm text-zinc-500">{err}</p>
-      <Link href="/" className="mt-2 rounded-lg bg-blossom-500 px-5 py-2.5 text-sm font-semibold">Back home</Link>
+      <Link href="/" className="mt-2 rounded-lg bg-blossom-500 px-5 py-2.5 text-sm font-semibold text-on-accent">Back home</Link>
     </div>
   )
   if (!a) return (
@@ -102,7 +102,7 @@ function AnimeInner() {
               <motion.p variants={{ h: { opacity: 0 }, s: { opacity: 1 } }} className="mt-2 text-sm text-zinc-400">{a.romaji}</motion.p>
             ) : null}
             <motion.div variants={{ h: { opacity: 0, y: 14 }, s: { opacity: 1, y: 0 } }} className="mt-4 flex flex-wrap items-center gap-2">
-              {a.score ? <Chip accent><span className="inline-flex items-center gap-1"><Star size={12} className="fill-white" />{fmtScore(a.score)}</span></Chip> : null}
+              {a.score ? <Chip accent><span className="inline-flex items-center gap-1"><Star size={12} className="fill-current" />{fmtScore(a.score)}</span></Chip> : null}
               {a.format ? <Chip>{a.format.replace('_', ' ')}</Chip> : null}
               {a.year ? <Chip>{a.year}</Chip> : null}
               {STATUS_LABEL[a.status] ? <Chip><span className="inline-flex items-center gap-1.5"><span className={'h-1.5 w-1.5 rounded-full ' + (DOT[a.status] || 'bg-zinc-400')} />{STATUS_LABEL[a.status]}</span></Chip> : null}
@@ -130,8 +130,8 @@ function AnimeInner() {
             <motion.div variants={{ h: { opacity: 0, y: 14 }, s: { opacity: 1, y: 0 } }} className="mt-6 flex flex-wrap items-center gap-3">
               {canWatch ? (
                 <Link href={watchHref(a.id, startEp, lang, a.malId)}
-                  className="flex items-center gap-2 rounded-lg bg-blossom-500 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blossom-500/20 transition hover:bg-blossom-600">
-                  <Play size={16} className="fill-white" /> {single ? (last ? 'Continue watching' : a.format === 'MOVIE' ? 'Watch movie' : 'Watch now') : last ? 'Continue EP ' + startEp : 'Watch EP 1'}
+                  className="flex items-center gap-2 rounded-lg bg-blossom-500 px-6 py-2.5 text-sm font-semibold text-on-accent shadow-lg shadow-blossom-500/20 transition hover:bg-blossom-600">
+                  <Play size={16} className="fill-current" /> {single ? (last ? 'Continue watching' : a.format === 'MOVIE' ? 'Watch movie' : 'Watch now') : last ? 'Continue EP ' + startEp : 'Watch EP 1'}
                 </Link>
               ) : <span className="text-sm text-zinc-500">Streaming isn’t available for this title (no AniList or MAL id found).</span>}
               <div className="relative flex rounded-lg border border-white/[.07] bg-white/[.03] p-0.5">
@@ -169,7 +169,7 @@ function AnimeInner() {
               {chunks > 1 ? (
                 <div className="no-scrollbar flex max-w-full gap-2 overflow-x-auto">
                   {Array.from({ length: chunks }).map((_, k) => (
-                    <button key={k} onClick={() => setChunk(k)} className={'shrink-0 rounded-md px-3 py-1 text-xs font-semibold transition ' + (chunk === k ? 'bg-blossom-500 text-white' : 'border border-white/[.07] bg-white/[.03] text-zinc-400 hover:text-white')}>
+                    <button key={k} onClick={() => setChunk(k)} className={'shrink-0 rounded-md px-3 py-1 text-xs font-semibold transition ' + (chunk === k ? 'bg-blossom-500 text-on-accent' : 'border border-white/[.07] bg-white/[.03] text-zinc-400 hover:text-white')}>
                       {k * CHUNK + 1}–{Math.min(list.length, (k + 1) * CHUNK)}
                     </button>
                   ))}

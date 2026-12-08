@@ -104,7 +104,7 @@ function WatchInner() {
                 return (
                   <button key={s.key} aria-disabled={down} onClick={() => { if (!down) pick(s.key) }}
                     title={down ? s.name + ' is down right now — try another server.' : undefined}
-                    className={'flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition ' + (down ? 'cursor-not-allowed bg-red-500/15 text-red-300 ring-1 ring-red-500/60' : on ? 'bg-blossom-500 text-white' : 'border border-white/[.07] bg-white/[.03] text-zinc-300 hover:bg-white/10')}>
+                    className={'flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition ' + (down ? 'cursor-not-allowed bg-red-500/15 text-red-300 ring-1 ring-red-500/60' : on ? 'bg-blossom-500 text-on-accent' : 'border border-white/[.07] bg-white/[.03] text-zinc-300 hover:bg-white/10')}>
                     {down ? <AlertTriangle size={14} className="shrink-0" /> : null}
                     {s.name}{down ? ' · server down' : ''}
                   </button>
@@ -127,7 +127,7 @@ function WatchInner() {
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative flex rounded-lg border border-white/[.07] bg-white/[.03] p-0.5">
                 {['sub', 'dub'].map((l) => (
-                  <button key={l} onClick={() => { setLang(l); go(ep, l) }} className={'relative flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold uppercase transition ' + (lang === l ? 'text-white' : 'text-zinc-400 hover:text-white')}>
+                  <button key={l} onClick={() => { setLang(l); go(ep, l) }} className={'relative flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold uppercase transition ' + (lang === l ? 'text-on-accent' : 'text-zinc-400 hover:text-white')}>
                     {lang === l ? <motion.span layoutId="wlang" className="absolute inset-0 rounded-md bg-blossom-500" transition={{ type: 'spring', stiffness: 420, damping: 34 }} /> : null}
                     <span className="relative">{l === 'sub' ? <Captions size={14} /> : <Mic size={14} />}</span><span className="relative">{l}</span>
                   </button>

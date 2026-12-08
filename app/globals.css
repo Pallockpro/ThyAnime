@@ -5,9 +5,11 @@
 /* ─────────────────────────────────────────────────────────────────────────
    DESIGN TOKENS — near-black, flat panels, one accent colour.
    All colours are variables (space-separated R G B so Tailwind's /alpha works).
-   :root            = Slime theme (cyan + blue accent)  ← default
-   [data-theme=og]  = OG site theme (the original pink + purple accent)
+   [data-theme=mono]   = Mono theme (black, white & gray)  ← default
+   :root / [data-theme=slime] = Slime theme (cyan + blue accent)
+   [data-theme=og]     = OG site theme (the original pink + purple accent)
    Switched in Settings → Site theme (lib/theme.js). Only the accent changes; the page stays neutral.
+   --on-accent is the text/icon colour used ON an accent fill (white on colour, black on white).
    ───────────────────────────────────────────────────────────────────────── */
 :root {
   --ink: 8 8 9;            /* page background */
@@ -20,10 +22,22 @@
   --b600: 18 117 219;
   --accent: 59 130 246;
   --accent2: 34 211 238;
+  --on-accent: 255 255 255;
   --scroll-thumb: #2a2a2e;
   --text-grad: rgb(var(--b400));
   --petal: linear-gradient(135deg, #d4f7ff, #4fd5ff);
   --petal-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;   /* slime droplets */
+}
+[data-theme='mono'] {
+  --b300: 255 255 255;
+  --b400: 255 255 255;
+  --b500: 244 244 245;
+  --b600: 212 212 216;
+  --accent: 161 161 170;
+  --accent2: 113 113 122;
+  --on-accent: 9 9 11;
+  --petal: radial-gradient(circle at 35% 35%, #ffffff, #a1a1aa);
+  --petal-radius: 50%;                                   /* soft snow */
 }
 [data-theme='og'] {
   --b300: 255 179 207;
