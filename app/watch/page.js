@@ -46,7 +46,14 @@ function WatchInner() {
 
   const params = { id, mal, ep, lang }
   const avail = SERVERS.filter((s) => buildEmbed(s, params))
-  const usable = avail.filter((s) => up[s.key] !== false)
+  // A failed health check (slow connection) doesn't take away a Yozora player that is plainly working: it reports every
+  // few seconds while it plays. Swapping it out would drop you out of fullscreen for nothing.
+  const shown = useRef(null) // { key, src, ident, srv }: the iframe on screen
+  const heard = useRef({ key: '', at: 0 }) // when that iframe's player last said anything
+  const onScreen = shown.current
+  const talking = !!onScreen && heard.current.key === onScreen.key && Date.now() - heard.current.at < 45000
+  const isUp = (s) => up[s.key] !== false || (talking && onScreen.srv === s.key)
+  const usable = avail.filter(isUp)
   const wanted = sp.get('srv') || sess || settings.server
   const server = usable.find((s) => s.key === wanted) || usable[0] || avail[0] || null
   // Yozora (own server) starts where you left off: the spot the player asked for when it switched episode / language
@@ -75,8 +82,22 @@ function WatchInner() {
   const pinned = pin.current && pin.current.ep === ep && pin.current.lang === lang && pin.current.ident === ident ? pin.current : null
   const frameKey = pinned ? pinned.key : (server ? server.key : '') + '-' + id + '-' + mal + '-' + ep + '-' + lang + '#' + gen.current
   const frameSrc = pinned ? pinned.src : src
-  const shown = useRef(null)
-  shown.current = { key: frameKey, src: frameSrc, ident }
+  shown.current = { key: frameKey, src: frameSrc, ident, srv: server ? server.key : '' }
+  // The pin belongs to that one iframe. Once the page shows anything else (another episode, or another server because
+  // Yozora looked down), drop it, so the next Yozora iframe opens the episode in the address and not the one the pinned
+  // iframe was first loaded with.
+  useEffect(() => {
+    const p = pin.current
+    if (p && !(p.ep === ep && p.lang === lang && p.ident === ident)) pin.current = null
+  }, [ep, lang, ident])
+  // kept a working player despite a failed check → look again shortly, in case it has really stopped
+  const [, recheck] = useState(0)
+  const kept = !!server && up[server.key] === false
+  useEffect(() => {
+    if (!kept) return
+    const t = setTimeout(() => recheck((n) => n + 1), 15000)
+    return () => clearTimeout(t)
+  })
 
   // ── link with the Yozora player (see /docs on the server → "Keeping your page in step") ──
   // The player says 'thyanime-ready'; we answer 'thyanime-host', and from then on it reports where you are
@@ -95,6 +116,7 @@ function WatchInner() {
     const L = live.current, d = e.data
     if (!L.own || !d || typeof d !== 'object' || !frame.current || e.source !== frame.current.contentWindow) return
     if (L.aniId && d.id && d.id !== L.aniId) return
+    heard.current = { key: shown.current.key, at: Date.now() }
     if (d.type === 'thyanime-ready') {
       e.source.postMessage({ type: 'thyanime-host', v: 1, nav: true }, e.origin || '*')
     } else if (d.type === 'thyanime-progress') {
@@ -190,7 +212,7 @@ function WatchInner() {
             <div className="panel mt-3 flex flex-wrap items-center gap-2 rounded-xl p-3 text-sm">
               <span className="mr-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-500"><Server size={14} /> Server</span>
               {avail.map((s) => {
-                const down = up[s.key] === false
+                const down = !isUp(s)
                 const on = server && server.key === s.key
                 return (
                   <button key={s.key} aria-disabled={down} onClick={() => { if (!down) pick(s.key) }}
@@ -202,7 +224,7 @@ function WatchInner() {
                 )
               })}
               <span className="ml-auto text-xs text-zinc-500">Video not loading? Try another server.</span>
-              {avail.some((s) => up[s.key] === false) ? (
+              {avail.some((s) => !isUp(s)) ? (
                 <p role="alert" className="flex w-full items-center gap-2 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300">
                   <AlertTriangle size={14} className="shrink-0" /> The Yozora server isn’t responding right now. We switched you to another server — it will come back automatically when it’s up.
                 </p>
