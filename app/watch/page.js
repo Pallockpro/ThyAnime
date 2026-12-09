@@ -66,10 +66,22 @@ function WatchInner() {
   const base = server ? buildEmbed(server, params) : null
   const src = base && start.current.t > 5 ? base + (base.includes('?') ? '&' : '?') + 't=' + start.current.t : base
 
+  // While fullscreen the player switches episode inside itself ('thyanime-episode') — reloading it would drop out of
+  // fullscreen. The address follows, but that iframe keeps its element and src ("pinned") for as long as the address
+  // shows the episode it is playing. `gen` makes sure any other episode the site opens later gets a fresh iframe.
+  const gen = useRef(0)
+  const pin = useRef(null) // { ep, lang, ident, key, src }
+  const ident = (server ? server.key : '') + '-' + (id || 'm' + malParam)
+  const pinned = pin.current && pin.current.ep === ep && pin.current.lang === lang && pin.current.ident === ident ? pin.current : null
+  const frameKey = pinned ? pinned.key : (server ? server.key : '') + '-' + id + '-' + mal + '-' + ep + '-' + lang + '#' + gen.current
+  const frameSrc = pinned ? pinned.src : src
+  const shown = useRef(null)
+  shown.current = { key: frameKey, src: frameSrc, ident }
+
   // ── link with the Yozora player (see /docs on the server → "Keeping your page in step") ──
   // The player says 'thyanime-ready'; we answer 'thyanime-host', and from then on it reports where you are
-  // ('thyanime-progress') and hands its own episode / language switches to this page ('thyanime-go'), so the address,
-  // the episode list and "Continue watching" follow it.
+  // ('thyanime-progress') and hands its own episode / language switches to this page ('thyanime-go') — or, in fullscreen,
+  // makes them itself and says so ('thyanime-episode') — so the address, the episode list and "Continue watching" follow it.
   const live = useRef({})
   live.current = { a, id, malParam, mal, ep, lang, aniId: id || (a && a.id) || 0, own: !!(server && server.own), srv: sp.get('srv') }
   const spot = useRef(null) // { entry, synced }: the last position the player reported, and whether the account has it
@@ -100,6 +112,15 @@ function WatchInner() {
       asked.current = { ep: n, lang: l, t: Math.max(0, Math.floor(+d.t || 0)), at: Date.now() }
       if (l !== L.lang) setLang(l)
       router.push(watchHref(L.aniId, n, l, L.mal) + (L.srv ? '&srv=' + encodeURIComponent(L.srv) : ''))
+    } else if (d.type === 'thyanime-episode') {
+      // already playing it (switched in place, fullscreen): follow along without touching the iframe
+      const n = Math.floor(+d.ep), l = d.lang === 'dub' ? 'dub' : 'sub'
+      if (!(n >= 1) || (n === L.ep && l === L.lang)) return
+      const S = shown.current
+      pin.current = { ep: n, lang: l, ident: S.ident, key: S.key, src: S.src }
+      gen.current++
+      if (l !== L.lang) setLang(l)
+      router.push(watchHref(L.aniId, n, l, L.mal) + (L.srv ? '&srv=' + encodeURIComponent(L.srv) : ''))
     }
   }
   useEffect(() => {
@@ -121,7 +142,7 @@ function WatchInner() {
     try { if (server && server.own && frame.current && frame.current.contentWindow) frame.current.contentWindow.postMessage({ type: 'thyanime-host', v: 1, nav: true }, '*') } catch (err) {}
   }
 
-  useEffect(() => { setLoaded(false) }, [id, mal, ep, lang, server && server.key])
+  useEffect(() => { setLoaded(false) }, [frameKey]) // a new iframe is loading (not when the player switched in place)
   useEffect(() => {
     if (a) {
       pushHistory({ id: id || a.id || undefined, mal: mal || undefined, ep, lang, title: a.title, cover: a.cover })
@@ -156,7 +177,7 @@ function WatchInner() {
               <>
                 {!loaded ? <div className="shimmer absolute inset-0 flex items-center justify-center"><span className="h-10 w-10 animate-spin rounded-full border-4 border-blossom-500 border-t-transparent" /></div> : null}
                 {/* No sandbox attribute on purpose: MegaPlay (and most embed players) refuse sandboxed iframes. */}
-                <iframe ref={frame} key={(server ? server.key : '') + '-' + id + '-' + mal + '-' + ep + '-' + lang} src={src} onLoad={() => { setLoaded(true); hello() }}
+                <iframe ref={frame} key={frameKey} src={frameSrc} onLoad={() => { setLoaded(true); hello() }}
                   allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen
                   className="absolute inset-0 h-full w-full border-0" title="Player" />
               </>
