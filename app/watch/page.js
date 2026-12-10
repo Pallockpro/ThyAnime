@@ -1,10 +1,11 @@
 'use client'
-import { Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { motion } from 'framer-motion'
-import { ChevronLeft, ChevronRight, ArrowLeft, Server, AlertTriangle, Search, Captions, Mic, Play, Star } from 'lucide-react'
-import { api, animeHref, fmtScore, isSingleEpisode, pushHistory, resumeAt, setLang, singleLabel, STATUS_LABEL, watchHref } from '../../lib/api'
+import { ChevronLeft, ChevronRight, ArrowLeft, Server, AlertTriangle, Search, Captions, Mic, Play, Star, CalendarClock } from 'lucide-react'
+import { api, animeHref, fmtScore, isSingleEpisode, pushHistory, resumeAt, setLang, singleLabel, STATUS_LABEL, watchHref, splitEpisodes, airedUpTo, upcomingEpisode, releaseAt, airText, untilText } from '../../lib/api'
+import { useNow } from '../../lib/useNow'
 import { SERVERS, buildEmbed, getSessionServer, setSessionServer } from '../../lib/servers'
 import { useAuth } from '../../components/AuthProvider'
 import { useServerStatus } from '../../lib/useServerStatus'
@@ -17,8 +18,9 @@ function WatchInner() {
   const ep = Math.max(1, parseInt(sp.get('ep') || '1', 10) || 1)
   const lang = sp.get('lang') === 'dub' ? 'dub' : 'sub'
   const [a, setA] = useState(null)
-  const [eps, setEps] = useState([])
+  const [epd, setEpd] = useState(null) // { episodes (out now), upcoming (not aired yet) }
   const [epsDone, setEpsDone] = useState(false)
+  const [tried, setTried] = useState('') // "try playing it anyway" on an episode that hasn't aired yet
   const [loaded, setLoaded] = useState(false)
   const { settings } = useAuth()
   const [sess, setSess] = useState('') // server picked in the player this session (does not change the saved default)
@@ -32,12 +34,21 @@ function WatchInner() {
     if (!id && !malParam) return
     const ac = new AbortController()
     setEpsDone(false)
+    setEpd(null)
     api.anime({ id: id || undefined, mal: malParam || undefined }, ac.signal)
       .then((d) => { setA(d); return api.episodes(d, ac.signal) })
-      .then((d) => { setEps(d.episodes || []); setEpsDone(true) })
+      .then((d) => { setEpd(d); setEpsDone(true) })
       .catch((e) => { if (e.name !== 'AbortError') setEpsDone(true) })
     return () => ac.abort()
   }, [id, malParam])
+
+  // Episodes out now / still to come. The clock moves an episode over the moment it airs (every second while you're
+  // looking at its countdown); the lists themselves only change when that happens.
+  // (Until the list arrives — it can take a few seconds — the anime's details already say whether this one is out.)
+  const waiting = epd ? !!(epd.upcoming && epd.upcoming.some((u) => u.number === ep)) : !!upcomingEpisode(a, ep)
+  const now = useNow(waiting ? 1000 : 30000, waiting || !!(epd && epd.upcoming && epd.upcoming.length))
+  const cut = airedUpTo(epd, now)
+  const { released: eps, upcoming } = useMemo(() => splitEpisodes(epd, now), [epd, cut]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // which servers are reachable? (only matters for your own Yozora server; the other servers are third-party)
   useEffect(() => {
@@ -82,6 +93,11 @@ function WatchInner() {
   const pinned = pin.current && pin.current.ep === ep && pin.current.lang === lang && pin.current.ident === ident ? pin.current : null
   const frameKey = pinned ? pinned.key : (server ? server.key : '') + '-' + id + '-' + mal + '-' + ep + '-' + lang + '#' + gen.current
   const frameSrc = pinned ? pinned.src : src
+  // This episode hasn't aired yet → say when it does instead of opening a player with nothing to play. (Not when the
+  // player already switched to it by itself, and not after "try playing it anyway".)
+  const upEp = (epd ? upcoming.find((u) => u.number === ep) : upcomingEpisode(a, ep, now)) || null
+  const gateKey = (id || 'm' + malParam) + '-' + ep
+  const gate = !!upEp && !pinned && tried !== gateKey
   shown.current = { key: frameKey, src: frameSrc, ident, srv: server ? server.key : '' }
   // The pin belongs to that one iframe. Once the page shows anything else (another episode, or another server because
   // Yozora looked down), drop it, so the next Yozora iframe opens the episode in the address and not the one the pinned
@@ -164,14 +180,15 @@ function WatchInner() {
     try { if (server && server.own && frame.current && frame.current.contentWindow) frame.current.contentWindow.postMessage({ type: 'thyanime-host', v: 1, nav: true }, '*') } catch (err) {}
   }
 
-  useEffect(() => { setLoaded(false) }, [frameKey]) // a new iframe is loading (not when the player switched in place)
+  useEffect(() => { setLoaded(false) }, [frameKey, gate]) // a new iframe is loading (not when the player switched in place)
   useEffect(() => {
     if (a) {
-      pushHistory({ id: id || a.id || undefined, mal: mal || undefined, ep, lang, title: a.title, cover: a.cover })
+      // an episode that hasn't aired yet doesn't go into "continue watching"
+      if (!gate) pushHistory({ id: id || a.id || undefined, mal: mal || undefined, ep, lang, title: a.title, cover: a.cover })
       const e = eps.find((x) => x.number === ep)
       document.title = isSingleEpisode(a, eps) ? a.title + ' — ThyAnime' : a.title + ' · EP ' + ep + (e && e.title && e.title !== 'Episode ' + ep ? ' — ' + e.title : '') + ' — ThyAnime'
     }
-  }, [a, eps, ep, lang, id, mal])
+  }, [a, eps, ep, lang, id, mal, gate])
   useEffect(() => { if (cur.current) cur.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }, [eps, ep])
 
   if (!id && !malParam) return <div className="pt-24 text-center text-zinc-400">No anime selected. <Link href="/" className="text-blossom-400">Go home</Link></div>
@@ -184,7 +201,13 @@ function WatchInner() {
   const pick = (k) => { setSessionServer(k); setSess(k); if (sp.get('srv')) router.replace(watchHref(aniId, ep, lang, mal)) }
   const pill = 'flex items-center gap-1 rounded-lg border border-white/[.07] bg-white/[.04] px-3 py-2 text-sm font-medium transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-30'
   const fq = filter.trim().toLowerCase()
-  const shownEps = fq ? eps.filter((x) => String(x.number) === fq || String(x.number).startsWith(fq) || (x.title || '').toLowerCase().includes(fq)) : eps
+  const match = (x) => String(x.number) === fq || String(x.number).startsWith(fq) || (x.title || '').toLowerCase().includes(fq)
+  const shownEps = fq ? eps.filter(match) : eps
+  const shownUp = fq ? upcoming.filter(match) : upcoming
+  const nextUp = upcoming.find((u) => u.number === ep + 1) || null
+  const latest = eps.length ? eps[eps.length - 1].number : 0
+  const upAt = releaseAt(upEp)
+  const movie = single && !!a && a.format === 'MOVIE'
 
   return (
     <div className="mx-auto max-w-[1600px] px-3 pb-6 pt-4 sm:px-6">
@@ -195,7 +218,25 @@ function WatchInner() {
         <div>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}
             className="relative aspect-video w-full overflow-hidden rounded-xl bg-black ring-1 ring-white/[.06]">
-            {src ? (
+            {gate ? (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-6 text-center">
+                {a && (a.banner || a.cover) ? <img src={a.banner || a.cover} alt="" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-20 blur-md" /> : null}
+                <div className="relative flex flex-col items-center gap-2">
+                  <span className="mb-1 flex h-14 w-14 items-center justify-center rounded-full bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/30"><CalendarClock size={28} /></span>
+                  <p className="text-lg font-bold sm:text-2xl">{movie ? 'This movie isn’t out yet' : single ? 'This hasn’t aired yet' : 'Episode ' + ep + ' hasn’t aired yet'}</p>
+                  <p className="text-sm text-zinc-300">{upAt ? (movie ? 'It comes out ' : 'It airs ') + airText(upEp) + '.' : 'No release date has been announced yet.'}</p>
+                  {upEp.airingAt ? <p className="mt-1 text-3xl font-extrabold tabular-nums text-amber-200 sm:text-5xl" aria-label="Time until it airs">{untilText(upAt - now, true)}</p> : null}
+                  <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                    {latest ? (
+                      <button onClick={() => go(latest)} className="flex items-center gap-2 rounded-lg bg-blossom-500 px-4 py-2 text-sm font-semibold text-on-accent transition hover:bg-blossom-600">
+                        <Play size={15} className="fill-current" /> Watch EP {latest} (latest)
+                      </button>
+                    ) : null}
+                    <button onClick={() => setTried(gateKey)} className="rounded-lg border border-white/[.08] bg-white/[.04] px-4 py-2 text-sm font-medium text-zinc-300 transition hover:bg-white/10">Try playing it anyway</button>
+                  </div>
+                </div>
+              </div>
+            ) : src ? (
               <>
                 {!loaded ? <div className="shimmer absolute inset-0 flex items-center justify-center"><span className="h-10 w-10 animate-spin rounded-full border-4 border-blossom-500 border-t-transparent" /></div> : null}
                 {/* No sandbox attribute on purpose: MegaPlay (and most embed players) refuse sandboxed iframes. */}
@@ -208,7 +249,7 @@ function WatchInner() {
             )}
           </motion.div>
 
-          {avail.length ? (
+          {avail.length > 0 && !gate ? (
             <div className="panel mt-3 flex flex-wrap items-center gap-2 rounded-xl p-3 text-sm">
               <span className="mr-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-500"><Server size={14} /> Server</span>
               {avail.map((s) => {
@@ -249,11 +290,19 @@ function WatchInner() {
               {single ? null : (
                 <>
                   <button className={pill} disabled={ep <= 1} onClick={() => go(ep - 1)}><ChevronLeft size={16} /> Prev</button>
-                  <button className={pill} disabled={total ? ep >= total : false} onClick={() => go(ep + 1)}>Next <ChevronRight size={16} /></button>
+                  <button className={pill} disabled={total ? ep >= total && !nextUp : false} onClick={() => go(ep + 1)}
+                    title={nextUp ? 'EP ' + nextUp.number + ' hasn’t aired yet' + (releaseAt(nextUp) ? ' — it airs ' + airText(nextUp) : '') : undefined}>Next <ChevronRight size={16} /></button>
                 </>
               )}
             </div>
           </div>
+          {/* on the newest episode: when the next one airs */}
+          {nextUp && !gate && !single ? (
+            <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-emerald-400/20 bg-emerald-400/[.07] px-3 py-2 text-xs font-medium text-emerald-300">
+              <CalendarClock size={14} className="shrink-0" /> Episode {nextUp.number} hasn’t aired yet{releaseAt(nextUp) ? ' — it airs ' + airText(nextUp) : ''}
+              {nextUp.airingAt ? <span className="rounded bg-emerald-400/15 px-1.5 py-px font-semibold tabular-nums">in {untilText(releaseAt(nextUp) - now)}</span> : null}
+            </p>
+          ) : null}
           {/* movie / single episode → the title's synopsis; otherwise the episode's own description */}
           {single
             ? (a && a.description ? <p className="panel mt-4 rounded-xl p-4 text-sm leading-relaxed text-zinc-400">{a.description}</p> : null)
@@ -266,7 +315,7 @@ function WatchInner() {
                 <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Now watching</span>
                 <span className="mt-0.5 block truncate text-base font-bold text-zinc-100 transition-colors group-hover:text-blossom-400">{a.title}</span>
                 <span className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-zinc-300">
-                  {[a.format ? a.format.replace('_', ' ') : null, a.year, total ? total + ' eps' : null, STATUS_LABEL[a.status]].filter(Boolean).map((x) => (
+                  {[a.format ? a.format.replace('_', ' ') : null, a.year, total ? (a.episodes > total ? total + ' of ' + a.episodes + ' eps out' : total + ' eps') : null, STATUS_LABEL[a.status]].filter(Boolean).map((x) => (
                     <span key={x} className="rounded border border-white/[.08] bg-white/[.04] px-1.5 py-0.5">{x}</span>
                   ))}
                   {a.score ? <span className="flex items-center gap-1 rounded border border-white/[.08] bg-white/[.04] px-1.5 py-0.5"><Star size={10} className="fill-amber-400 text-amber-400" />{fmtScore(a.score)}</span> : null}
@@ -305,8 +354,8 @@ function WatchInner() {
             </label>
           </div>
           <div className="dd-scroll flex-1 space-y-1 overflow-y-auto p-2">
-            {eps.length > 0 && shownEps.length === 0 ? <p className="p-4 text-center text-sm text-zinc-500">No episode matches “{filter}”.</p> : null}
-            {eps.length === 0 ? (epsDone
+            {(eps.length || upcoming.length) && !shownEps.length && !shownUp.length ? <p className="p-4 text-center text-sm text-zinc-500">No episode matches “{filter}”.</p> : null}
+            {eps.length === 0 && upcoming.length === 0 ? (epsDone
               ? <p className="p-4 text-sm text-zinc-500">No episode list available for this title. Use Prev / Next to move between episodes.</p>
               : Array.from({ length: 8 }).map((_, i) => <div key={i} className="shimmer h-16 rounded-lg" />)) : shownEps.map((x) => {
               const on = x.number === ep
@@ -320,6 +369,24 @@ function WatchInner() {
                   </div>
                   <span className={'line-clamp-2 text-[13px] ' + (on ? 'font-semibold text-blossom-300' : 'text-zinc-300')}>{x.title}</span>
                 </Link>
+              )
+            })}
+            {/* still to come: not playable yet, just when they air */}
+            {shownUp.map((x) => {
+              const on = x.number === ep
+              const at = releaseAt(x)
+              return (
+                <div key={'u' + x.number} ref={on ? cur : null} title="Not aired yet"
+                  className={'flex cursor-default items-center gap-3 rounded-lg p-1.5 ' + (on ? 'bg-amber-400/10 ring-1 ring-amber-400/40' : 'opacity-60')}>
+                  <div className="relative flex h-14 w-24 shrink-0 items-center justify-center overflow-hidden rounded-md bg-plum text-zinc-500">
+                    <CalendarClock size={18} />
+                    <span className="absolute bottom-0.5 left-0.5 rounded bg-black/75 px-1 text-[10px] font-bold text-zinc-200">EP {x.number}</span>
+                  </div>
+                  <span className="min-w-0">
+                    <span className="line-clamp-1 text-[13px] text-zinc-300">{x.title || 'Episode ' + x.number}</span>
+                    <span className="block text-[11px] font-medium text-amber-300/90">Not aired yet{at ? ' · ' + (x.airingAt ? 'in ' + untilText(at - now) : airText(x)) : ''}</span>
+                  </span>
+                </div>
               )
             })}
           </div>

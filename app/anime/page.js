@@ -1,11 +1,12 @@
 'use client'
-import { Suspense, useEffect, useMemo, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 import { CalendarClock, ChevronDown, Clock, Info, Play, Star, Youtube } from 'lucide-react'
 import Row from '../../components/Row'
-import { api, getHistory, getLang, setLang, watchHref, isSingleEpisode, fmtScore, STATUS_LABEL, expectedProvider, SOURCE_LABEL } from '../../lib/api'
+import { api, getHistory, getLang, setLang, watchHref, isSingleEpisode, fmtScore, STATUS_LABEL, expectedProvider, SOURCE_LABEL, splitEpisodes, upcomingEpisode, releaseAt, airText, untilText } from '../../lib/api'
+import { useNow } from '../../lib/useNow'
 
 const CHUNK = 100
 const DOT = { RELEASING: 'bg-emerald-400', FINISHED: 'bg-sky-400', NOT_YET_RELEASED: 'bg-amber-400', HIATUS: 'bg-zinc-400', CANCELLED: 'bg-red-400' }
@@ -49,9 +50,15 @@ function AnimeInner() {
     return () => ac.abort()
   }, [idParam, malParam])
 
-  const list = (eps && eps.episodes) || []
+  // episodes that are out now, then the ones still to come ("not aired yet"); the clock moves them over as they air
+  const now = useNow(30000, !!(eps ? eps.upcoming && eps.upcoming.length : a && (a.nextAiring || a.status === 'NOT_YET_RELEASED')))
+  const { released, upcoming } = splitEpisodes(eps, now)
+  const list = [...released, ...upcoming.map((u) => ({ ...u, up: true }))]
   const chunks = Math.ceil(list.length / CHUNK)
-  const shown = useMemo(() => list.slice(chunk * CHUNK, chunk * CHUNK + CHUNK), [list, chunk])
+  const shown = list.slice(chunk * CHUNK, chunk * CHUNK + CHUNK)
+  // (until the list arrives, the anime's details already know the next one)
+  const next = upcoming[0] || (!eps && a ? upcomingEpisode(a, a.nextAiring ? a.nextAiring.episode : 1, now) : null)
+  const nextAt = releaseAt(next)
 
   if (err) return (
     <div className="flex h-[70vh] flex-col items-center justify-center gap-3 px-4 text-center">
@@ -72,7 +79,8 @@ function AnimeInner() {
   const pickLang = (l) => { setL(l); setLang(l) }
   const facts = [
     ['Type', a.format ? a.format.replace('_', ' ') : null],
-    ['Episodes', a.episodes || (list.length && a.status === 'RELEASING' ? list.length + ' so far' : null)],
+    ['Episodes', a.status === 'RELEASING' && eps && released.length && (!a.episodes || released.length < a.episodes)
+      ? (a.episodes ? released.length + ' of ' + a.episodes + ' out' : released.length + ' so far') : a.episodes || null],
     ['Duration', a.duration ? a.duration + ' min' : null],
     ['Status', STATUS_LABEL[a.status] || null],
     ['Year', a.year],
@@ -121,14 +129,23 @@ function AnimeInner() {
                 </button>
               ) : null}
             </motion.div>
-            {a.nextAiring ? (
-              <motion.p variants={{ h: { opacity: 0 }, s: { opacity: 1 } }} className="mt-4 inline-flex items-center gap-2 rounded-lg border border-emerald-400/20 bg-emerald-400/[.07] px-3 py-1.5 text-xs font-medium text-emerald-300">
-                <CalendarClock size={14} /> Episode {a.nextAiring.episode}{a.nextAiring.airingAt ? ' airs ' + new Date(a.nextAiring.airingAt * 1000).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ' is next'}
+            {next ? (
+              <motion.p variants={{ h: { opacity: 0 }, s: { opacity: 1 } }} className="mt-4 inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg border border-emerald-400/20 bg-emerald-400/[.07] px-3 py-1.5 text-xs font-medium text-emerald-300">
+                <CalendarClock size={14} /> {single ? (a.format === 'MOVIE' ? 'The movie' : 'It') : 'Episode ' + next.number}{nextAt ? (single && a.format === 'MOVIE' ? ' comes out ' : ' airs ') + airText(next) : single && a.format === 'MOVIE' ? ' isn’t out yet' : ' hasn’t aired yet'}
+                {next.airingAt ? <span className="rounded bg-emerald-400/15 px-1.5 py-px font-semibold tabular-nums">in {untilText(nextAt - now)}</span> : null}
               </motion.p>
             ) : null}
 
             <motion.div variants={{ h: { opacity: 0, y: 14 }, s: { opacity: 1, y: 0 } }} className="mt-6 flex flex-wrap items-center gap-3">
-              {canWatch ? (
+              {canWatch && !released.length && next && (eps || a.status === 'NOT_YET_RELEASED') ? (
+                // nothing has aired yet: say when it does instead of offering a player with nothing in it
+                <Link href={watchHref(a.id, next.number, lang, a.malId)} title="Not aired yet"
+                  className="flex items-center gap-2 rounded-lg border border-amber-400/30 bg-amber-400/[.08] px-5 py-2.5 text-sm font-semibold text-amber-200 transition hover:bg-amber-400/15">
+                  <CalendarClock size={16} /> {single
+                    ? (next.airingAt ? 'Out in ' + untilText(nextAt - now) : nextAt ? 'Out ' + airText(next) : 'Not out yet')
+                    : 'EP ' + next.number + (next.airingAt ? ' airs in ' + untilText(nextAt - now) : nextAt ? ' airs ' + airText(next) : ' hasn’t aired yet')}
+                </Link>
+              ) : canWatch ? (
                 <Link href={watchHref(a.id, startEp, lang, a.malId)}
                   className="flex items-center gap-2 rounded-lg bg-blossom-500 px-6 py-2.5 text-sm font-semibold text-on-accent shadow-lg shadow-blossom-500/20 transition hover:bg-blossom-600">
                   <Play size={16} className="fill-current" /> {single ? (last ? 'Continue watching' : a.format === 'MOVIE' ? 'Watch movie' : 'Watch now') : last ? 'Continue EP ' + startEp : 'Watch EP 1'}
@@ -165,7 +182,7 @@ function AnimeInner() {
         {canWatch && !single ? (
           <section className="mt-12">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="sec-title">Episodes {list.length ? <span className="text-xs font-medium normal-case text-zinc-500">({list.length})</span> : null}</h2>
+              <h2 className="sec-title">Episodes {list.length ? <span className="text-xs font-medium normal-case text-zinc-500">({upcoming.length ? released.length + ' out · ' + upcoming.length + ' not aired yet' : list.length})</span> : null}</h2>
               {chunks > 1 ? (
                 <div className="no-scrollbar flex max-w-full gap-2 overflow-x-auto">
                   {Array.from({ length: chunks }).map((_, k) => (
@@ -179,13 +196,27 @@ function AnimeInner() {
             {!eps ? (
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="shimmer h-24 rounded-lg" />)}</div>
             ) : list.length === 0 ? (
-              <p className="text-sm text-zinc-500">No episode list yet — it may not have started airing.</p>
+              <p className="text-sm text-zinc-500">{a.status === 'NOT_YET_RELEASED' ? 'This anime hasn’t started airing yet.' : 'No episode list yet — it may not have started airing.'}</p>
             ) : (
               <AnimatePresence mode="wait">
                 <motion.div key={chunk} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                   {shown.map((e, i) => (
                     <motion.div key={e.number} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 12) * 0.02 }}>
-                      <Link href={watchHref(a.id, e.number, lang, a.malId)} className="panel group flex gap-3 overflow-hidden rounded-lg p-2 transition hover:border-blossom-500/50">
+                      {e.up ? (
+                        // not out yet: no player to open, just when it airs
+                        <div title="Not aired yet" className="panel flex cursor-default gap-3 overflow-hidden rounded-lg p-2 opacity-70">
+                          <div className="relative flex h-[72px] w-32 shrink-0 items-center justify-center overflow-hidden rounded-md bg-plum text-zinc-500">
+                            <CalendarClock size={22} />
+                            <span className="absolute bottom-1 left-1 rounded bg-black/70 px-1.5 text-[11px] font-semibold text-zinc-200">EP {e.number}</span>
+                          </div>
+                          <div className="min-w-0 py-1">
+                            <p className="line-clamp-2 text-sm font-medium text-zinc-300">{e.title || 'Episode ' + e.number}</p>
+                            <p className="mt-1 text-xs font-medium text-amber-300/90">
+                              Not aired yet{releaseAt(e) ? ' · ' + airText(e) : ''}{e.airingAt ? ' (in ' + untilText(releaseAt(e) - now) + ')' : ''}
+                            </p>
+                          </div>
+                        </div>
+                      ) : <Link href={watchHref(a.id, e.number, lang, a.malId)} className="panel group flex gap-3 overflow-hidden rounded-lg p-2 transition hover:border-blossom-500/50">
                         <div className="relative h-[72px] w-32 shrink-0 overflow-hidden rounded-md bg-plum">
                           {e.thumbnail ? <img src={e.thumbnail} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" /> : null}
                           <span className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition group-hover:opacity-100"><Play size={22} className="fill-white" /></span>
@@ -195,7 +226,7 @@ function AnimeInner() {
                           <p className="line-clamp-2 text-sm font-medium transition group-hover:text-blossom-400">{e.title}</p>
                           <p className="mt-1 text-xs text-zinc-500">{e.airdate || ''}{e.filler ? ' · Filler' : ''}</p>
                         </div>
-                      </Link>
+                      </Link>}
                     </motion.div>
                   ))}
                 </motion.div>
