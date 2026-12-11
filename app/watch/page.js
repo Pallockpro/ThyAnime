@@ -87,10 +87,14 @@ function WatchInner() {
   // While fullscreen the player switches episode inside itself ('thyanime-episode') — reloading it would drop out of
   // fullscreen. The address follows, but that iframe keeps its element and src ("pinned") for as long as the address
   // shows the episode it is playing. `gen` makes sure any other episode the site opens later gets a fresh iframe.
+  // Until the address has caught up (`here`), the page can still re-render with the episode it showed before — the
+  // airing clock, a server check or the account sync all do that. Those renders keep the same iframe too (`via`: the
+  // addresses it went through); otherwise it would be rebuilt at the old episode and drop out of fullscreen.
   const gen = useRef(0)
-  const pin = useRef(null) // { ep, lang, ident, key, src }
+  const pin = useRef(null) // { ep, lang, ident, key, src, via: ['3-sub', …], here }
   const ident = (server ? server.key : '') + '-' + (id || 'm' + malParam)
-  const pinned = pin.current && pin.current.ep === ep && pin.current.lang === lang && pin.current.ident === ident ? pin.current : null
+  const P = pin.current
+  const pinned = P && P.ident === ident && ((P.ep === ep && P.lang === lang) || (!P.here && P.via.includes(ep + '-' + lang))) ? P : null
   const frameKey = pinned ? pinned.key : (server ? server.key : '') + '-' + id + '-' + mal + '-' + ep + '-' + lang + '#' + gen.current
   const frameSrc = pinned ? pinned.src : src
   // This episode hasn't aired yet → say when it does instead of opening a player with nothing to play. (Not when the
@@ -101,10 +105,13 @@ function WatchInner() {
   shown.current = { key: frameKey, src: frameSrc, ident, srv: server ? server.key : '' }
   // The pin belongs to that one iframe. Once the page shows anything else (another episode, or another server because
   // Yozora looked down), drop it, so the next Yozora iframe opens the episode in the address and not the one the pinned
-  // iframe was first loaded with.
+  // iframe was first loaded with. (While the address is still on its way there, an address the iframe went through
+  // doesn't count as "anything else".)
   useEffect(() => {
     const p = pin.current
-    if (p && !(p.ep === ep && p.lang === lang && p.ident === ident)) pin.current = null
+    if (!p) return
+    if (p.ident === ident && p.ep === ep && p.lang === lang) p.here = true
+    else if (p.here || p.ident !== ident || !p.via.includes(ep + '-' + lang)) pin.current = null
   }, [ep, lang, ident])
   // kept a working player despite a failed check → look again shortly, in case it has really stopped
   const [, recheck] = useState(0)
@@ -153,12 +160,18 @@ function WatchInner() {
     } else if (d.type === 'thyanime-episode') {
       // already playing it (switched in place, fullscreen): follow along without touching the iframe
       const n = Math.floor(+d.ep), l = d.lang === 'dub' ? 'dub' : 'sub'
-      if (!(n >= 1) || (n === L.ep && l === L.lang)) return
-      const S = shown.current
-      pin.current = { ep: n, lang: l, ident: S.ident, key: S.key, src: S.src }
+      const S = shown.current, p = pin.current
+      const moving = !!p && !p.here && p.ident === S.ident // an earlier switch the address hasn't caught up with yet
+      if (!(n >= 1) || (n === L.ep && l === L.lang && !moving)) return
+      const via = (moving ? p.via.concat(p.ep + '-' + p.lang) : []).concat(L.ep + '-' + L.lang)
+      pin.current = { ep: n, lang: l, ident: S.ident, key: S.key, src: S.src, via, here: false }
       gen.current++
       if (l !== L.lang) setLang(l)
-      router.push(watchHref(L.aniId, n, l, L.mal) + (L.srv ? '&srv=' + encodeURIComponent(L.srv) : ''))
+      // The address changes in place (Next.js follows history.pushState): nothing to download first, no jump to the top
+      // of the page. router.push would fetch the page's data before it moved, and on a slow connection that leaves a
+      // window of seconds in which the page still shows the old episode.
+      const href = watchHref(L.aniId, n, l, L.mal) + (L.srv ? '&srv=' + encodeURIComponent(L.srv) : '')
+      try { window.history.pushState(null, '', (process.env.NEXT_PUBLIC_BASE_PATH || '') + href) } catch (err) { router.push(href) }
     }
   }
   useEffect(() => {
