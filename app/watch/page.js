@@ -9,6 +9,7 @@ import { useNow } from '../../lib/useNow'
 import { SERVERS, buildEmbed, getSessionServer, setSessionServer } from '../../lib/servers'
 import { useAuth } from '../../components/AuthProvider'
 import { useServerStatus } from '../../lib/useServerStatus'
+import SeasonPicker, { useSeasons } from '../../components/SeasonPicker'
 
 function WatchInner() {
   const router = useRouter()
@@ -26,6 +27,7 @@ function WatchInner() {
   const [sess, setSess] = useState('') // server picked in the player this session (does not change the saved default)
   const [filter, setFilter] = useState('') // episode list filter (number or title)
   const up = useServerStatus() // liveness of servers that can be probed (your own server)
+  const seasons = useSeasons(a) // every season of this title (prequels / sequels), when it has more than one
   const cur = useRef(null)
   const mal = malParam || (a && a.malId) || 0 // MAL id may only become known once metadata loads
 
@@ -356,8 +358,10 @@ function WatchInner() {
                 </div>
               </Link>
             ) : <div className="shimmer aspect-[2/3] w-full" />}
+            {seasons && a ? <SeasonPicker a={a} list={seasons} lang={lang} className="border-t border-white/[.06]" /> : null}
           </aside>
         ) : <aside className="panel flex max-h-[78vh] flex-col overflow-hidden rounded-xl">
+          {seasons && a ? <SeasonPicker a={a} list={seasons} lang={lang} className="shrink-0 border-b border-white/[.06]" /> : null}
           <div className="flex items-center gap-2 border-b border-white/[.06] p-2.5">
             <span className="shrink-0 rounded-md bg-white/[.06] px-2 py-1.5 text-xs font-bold tabular-nums text-zinc-300">{total ? 'EP 1–' + total : 'Episodes'}</span>
             <label className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border border-white/[.07] bg-white/[.03] px-2.5 focus-within:border-blossom-500/60">
