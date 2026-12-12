@@ -6,7 +6,7 @@ the browser talks straight to public APIs, so it runs on GitHub Pages and keeps 
 | Job | Source (automatic fallback order) |
 | --- | --- |
 | Home rails, search, details | **AniList** → **Kitsu** → *YumeList (slot, off by default)* → **Jikan** (MyAnimeList) |
-| Episode titles / thumbnails | **Kitsu** → **Jikan** → AniList `streamingEpisodes` → plain "Episode N" |
+| Episode titles / thumbnails | **Kitsu** → **ani.zip** (TheTVDB + AniDB) → **Jikan** + *YumeList* + **TVmaze** → AniList `streamingEpisodes` → plain "Episode N" — each later source only fills episodes still missing a name |
 | Video player | iframe servers: **MegaPlay** · **FilmU** · **MegaVid** · **Anixo** · **YumeList** · **Yozora** (your server, optional) |
 
 Viewers pick a server under the player (choice is remembered). If your Yozora server is unreachable its
