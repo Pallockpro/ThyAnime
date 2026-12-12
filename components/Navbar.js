@@ -99,7 +99,7 @@ export default function Navbar() {
     setBusy(true)
     const ac = new AbortController()
     const id = setTimeout(() => {
-      api.search({ q: t, page: 1 }, ac.signal)
+      api.search({ q: t, page: 1, quick: true }, ac.signal)
         .then((d) => { setSugg((d.results || []).slice(0, 6)); setSettled(t); setBusy(false) })
         .catch((e) => { if (e.name !== 'AbortError') { setSugg([]); setSettled(''); setBusy(false) } })
     }, 320)
@@ -154,7 +154,7 @@ export default function Navbar() {
               <form onSubmit={submit}
                 className={'flex h-9 items-center gap-2 rounded-lg border bg-white/[.04] px-3 transition ' + (focus ? 'border-blossom-500/60 bg-white/[.06]' : 'border-white/[.07]')}>
                 <Search size={15} className="shrink-0 text-zinc-500" />
-                <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => setFocus(true)}
+                <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => { setFocus(true); api.warmSearch() }}
                   placeholder="Search anime" autoComplete="off" aria-label="Search anime"
                   className="w-full bg-transparent text-sm outline-none placeholder:text-zinc-500" />
                 {busy ? <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-blossom-500 border-t-transparent" />

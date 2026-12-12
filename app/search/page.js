@@ -29,12 +29,15 @@ function SearchInner() {
   const [more, setMore] = useState(false)
   const [moreErr, setMoreErr] = useState(false)
   const [provider, setProvider] = useState('')
+  const [hint, setHint] = useState(null)   // { corrected, related } — what the search added to the query
   const [err, setErr] = useState('')
   const [gridEl, setGridEl] = useState(null)
   const [cols, setCols] = useState(0)
   const [sentinel, setSentinel] = useState(null)
   const gen = useRef(0)      // bumps on every new search, so late "more" replies from an old search are dropped
   const busy = useRef(false) // one page request at a time
+
+  useEffect(() => { api.warmSearch() }, [])
 
   const setParam = useCallback((k, v) => {
     const u = new URLSearchParams(sp.toString())
@@ -46,9 +49,14 @@ function SearchInner() {
     const g = ++gen.current
     const ac = new AbortController()
     busy.current = false
-    setLoading(true); setErr(''); setItems([]); setPage(1); setMore(false); setMoreErr(false)
+    setLoading(true); setErr(''); setItems([]); setPage(1); setMore(false); setMoreErr(false); setHint(null)
     api.search({ q, genre, format, sort, page: 1 }, ac.signal)
-      .then((d) => { if (g !== gen.current) return; setItems(d.results || []); setHasNext(!!d.hasNext); setProvider(d.provider || ''); setLoading(false); if (d.error) setErr(d.error) })
+      .then((d) => {
+        if (g !== gen.current) return
+        setItems(d.results || []); setHasNext(!!d.hasNext); setProvider(d.provider || ''); setLoading(false)
+        setHint(q && (d.corrected || (d.related && d.related.length)) ? { corrected: d.corrected || null, related: d.related || [] } : null)
+        if (d.error) setErr(d.error)
+      })
       .catch((e) => { if (e.name !== 'AbortError' && g === gen.current) { setErr(e.message); setLoading(false) } })
     return () => ac.abort()
   }, [q, genre, format, sort])
@@ -110,6 +118,17 @@ function SearchInner() {
       <h1 className="text-2xl font-bold sm:text-3xl">
         {q ? <>Results for <span className="text-grad">“{q}”</span></> : 'Browse anime'}
       </h1>
+      {hint ? (
+        <p className="mt-2 text-sm text-zinc-400">
+          {hint.corrected ? (
+            <>Including results for{' '}
+              <button onClick={() => setParam('q', hint.corrected)} className="font-medium text-zinc-200 underline decoration-white/20 underline-offset-4 transition hover:decoration-white/60">{hint.corrected}</button>
+            </>
+          ) : null}
+          {hint.corrected && hint.related.length ? ' · ' : null}
+          {hint.related.length ? <>{hint.corrected ? 'plus' : 'Plus'} popular {hint.related.join(' / ')} anime</> : null}
+        </p>
+      ) : null}
 
       <div className="relative z-30 mt-6 flex flex-wrap items-center gap-3">
         <div className="flex flex-wrap rounded-lg border border-white/[.07] bg-white/[.03] p-0.5">
