@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
-import { Check, LogOut, Pencil, Server, Languages, User, History, Users, Database, Palette, UserRound, AlertTriangle } from 'lucide-react'
+import { Check, LogOut, Pencil, Server, Languages, User, History, Users, Database, PanelsTopLeft, Monitor, Moon, Sun, UserRound, AlertTriangle } from 'lucide-react'
 import { useAuth } from '../../components/AuthProvider'
 import Avatar from '../../components/Avatar'
 import ProfileEditor from '../../components/ProfileEditor'
@@ -12,7 +12,7 @@ import { SOURCES } from '../../lib/api'
 import { yume } from '../../lib/yumelist'
 import { getDb } from '../../lib/firebase'
 import { watchOnlineCount } from '../../lib/presence'
-import { THEMES, DEFAULT_THEME, getTheme, setTheme } from '../../lib/theme'
+import { THEMES, DEFAULTS, getAppearance, setAppearance } from '../../lib/theme'
 
 const GoogleG = () => (
   <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden>
@@ -25,11 +25,90 @@ const GoogleG = () => (
 
 function Section({ icon: Icon, title, hint, children }) {
   return (
-    <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="glass rounded-2xl p-5 sm:p-6">
-      <h2 className="flex items-center gap-2 text-lg font-semibold"><Icon size={18} className="text-blossom-400" /> {title}</h2>
+    <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="glass rounded-2xl p-5 sm:p-6 modern:bg-panel modern:backdrop-blur-none modern:max-sm:p-4">
+      <h2 className="flex items-center gap-2 text-lg font-semibold modern:tracking-tight"><Icon size={18} className="text-blossom-400" /> {title}</h2>
       {hint ? <p className="mt-1 text-sm text-zinc-400">{hint}</p> : null}
       <div className="mt-4">{children}</div>
     </motion.section>
+  )
+}
+
+function LayoutPreview({ classic }) {
+  return (
+    <svg viewBox="0 0 240 88" className="w-full rounded-md bg-ink ring-1 ring-white/10" aria-hidden="true">
+      <rect x="10" y="6" width="28" height="4" rx="2" fill="currentColor" />
+      <rect x="194" y="5" width="36" height="6" rx="3" className="fill-white/20" />
+      <svg x={classic ? 10 : 0} y="16" width={classic ? 220 : 240} height={classic ? 35 : 42} overflow="hidden">
+        <rect width="100%" height="100%" className="fill-white/10" />
+        <circle cx="158" cy="20" r="13" fill="currentColor" opacity=".8" />
+        <path className="fill-zinc-500" d="M92 42 136 15 166 32 210 7 240 33V42Z" />
+        <path className="fill-zinc-600" d="M132 42 169 20 183 26 228 6 240 12V42Z" />
+        {classic && <rect x="190" y="6" width="16" height="23" rx="2" className="fill-zinc-200" />}
+        <rect x="12" y="10" width="56" height="5" rx="2" className="fill-zinc-100" />
+        <rect x="12" y="20" width="26" height="8" rx="2" fill="currentColor" />
+      </svg>
+      {Array.from({ length: classic ? 5 : 7 }, (_, i) => (
+        <rect key={i} x={10 + i * 32} y={classic ? 62 : 66} width="28" height="32" rx="3" className="fill-white/15" />
+      ))}
+      {classic && <rect x="170" y="57" width="60" height="36" rx="3" className="fill-white/10" />}
+    </svg>
+  )
+}
+
+function Appearance({ onSave }) {
+  const [{ ui, theme, mode }, setPreferences] = useState(DEFAULTS)
+  useEffect(() => { setPreferences(getAppearance()) }, [])
+
+  function choose(key, value) {
+    setPreferences(setAppearance(key, value))
+    onSave()
+  }
+
+  const choice = (on) => 'rounded-xl border p-2 text-sm font-semibold transition ' +
+    (on ? 'border-blossom-500 bg-blossom-500/10 text-white' : 'border-white/10 text-zinc-300 hover:border-white/30')
+
+  return (
+    <Section icon={PanelsTopLeft} title="Appearance" hint="Your choices apply immediately on this device.">
+      <fieldset>
+        <legend className="mb-2.5 text-sm font-semibold">Interface style</legend>
+        <div className="grid grid-cols-2 gap-3">
+          {[['modern', 'Modern'], ['classic', 'Classic']].map(([key, label]) => (
+            <button key={key} type="button" aria-label={label} aria-pressed={ui === key} onClick={() => choose('ui', key)} className={choice(ui === key)}>
+              <span className={ui === key ? 'text-blossom-400' : 'text-zinc-400'}><LayoutPreview classic={key === 'classic'} /></span>
+              <span className="flex items-center gap-2 px-1 pb-1 pt-3">
+                {label}
+                {key === DEFAULTS.ui && <span className="hidden text-xs font-normal text-zinc-400 sm:inline">Default</span>}
+                {ui === key && <Check size={17} className="ml-auto text-blossom-400" />}
+              </span>
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className="mt-5">
+        <legend className="mb-2.5 text-sm font-semibold">Display mode</legend>
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+          {[['system', 'System', Monitor], ['light', 'Light', Sun], ['dark', 'Dark', Moon]].map(([key, label, Icon]) => (
+            <button key={key} type="button" aria-pressed={mode === key} onClick={() => choose('mode', key)}
+              className={choice(mode === key) + ' flex min-h-11 items-center justify-center gap-1.5 max-sm:flex-col sm:gap-2.5'}>
+              <Icon size={17} /> {label}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className="mt-5">
+        <legend className="mb-2.5 text-sm font-semibold">Site theme</legend>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {THEMES.map(({ key, name, swatch }) => (
+            <button key={key} type="button" aria-pressed={theme === key} onClick={() => choose('theme', key)}
+              className={choice(theme === key) + ' flex min-h-11 items-center gap-2.5 sm:px-3'}>
+              <span className="h-5 w-5 shrink-0 rounded-full ring-1 ring-inset ring-white/10" style={{ background: 'linear-gradient(135deg,' + swatch[0] + ' 50%,' + swatch[1] + ' 50%)' }} />
+              {name}
+              {theme === key && <Check size={16} className="ml-auto text-blossom-400" />}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+    </Section>
   )
 }
 
@@ -41,10 +120,8 @@ export default function SettingsPage() {
   const [cleared, setCleared] = useState(false)
   const up = useServerStatus()
   const [status, setStatus] = useState('') // '' | 'device' | 'synced' | 'failed'
-  const [theme, setThemeState] = useState(DEFAULT_THEME)
 
   useEffect(() => { document.title = 'Settings — ThyAnime' }, [])
-  useEffect(() => { setThemeState(getTheme()) }, [])
   useEffect(() => {
     const db = getDb()
     if (!db) return
@@ -64,16 +141,18 @@ export default function SettingsPage() {
   const options = [{ key: '', name: 'Automatic', note: 'Use the first server that works for each anime.' }, ...SERVERS.map((s) => ({ key: s.key, name: s.name, note: s.own ? 'Your own Yozora server' : 'Third-party player', down: up[s.key] === false }))]
 
   return (
-    <div className="mx-auto max-w-3xl px-4 pb-10 pt-6 sm:px-6">
+    <div className="mx-auto max-w-3xl px-4 pb-10 pt-6 sm:px-6 modern:max-w-4xl modern:sm:pt-10">
       <div className="mb-6 flex items-end justify-between gap-3">
-        <h1 className="text-3xl font-extrabold"><span className="text-grad">Settings</span></h1>
-        <span className={'flex items-center gap-1.5 text-sm transition-opacity ' + (status ? 'opacity-100' : 'opacity-0') + (status === 'failed' ? ' text-amber-300' : ' text-emerald-300')}>
+        <h1 className="text-3xl font-extrabold"><span className="text-grad modern:text-white">Settings</span></h1>
+        <span role="status" className={'flex items-center gap-1.5 text-sm transition-opacity ' + (status ? 'opacity-100' : 'opacity-0') + (status === 'failed' ? ' text-amber-300' : ' text-emerald-300')}>
           <Check size={15} />
-          {status === 'synced' ? 'Saved to your account' : status === 'failed' ? 'Saved here, but account sync failed' : 'Saved on this device'}
+          {status === 'synced' ? 'Saved to your account' : status === 'failed' ? 'Saved here, but account sync failed' : status ? 'Saved on this device' : ''}
         </span>
       </div>
 
       <div className="space-y-5">
+        <Appearance onSave={() => setStatus('device')} />
+
         <Section icon={User} title="Account" hint={user ? (isFamily ? 'You’re signed in to a family account. Each profile has its own history and settings.' : 'Your settings and history are saved to this account.') : 'Sign in to keep your settings on every device — or make a family account with up to 5 profiles.'}>
           {!authReady ? (
             <div className="shimmer h-12 rounded-xl" />
@@ -110,7 +189,7 @@ export default function SettingsPage() {
             {options.map((o) => {
               const on = settings.server === o.key
               return (
-                <button key={o.key || 'auto'} onClick={() => { if (!o.down) save({ server: o.key }) }} aria-disabled={o.down}
+                <button key={o.key || 'auto'} onClick={() => { if (!o.down) save({ server: o.key }) }} aria-disabled={o.down} aria-pressed={on}
                   title={o.down ? o.name + ' is down right now' : undefined}
                   className={'flex items-start gap-3 rounded-xl p-4 text-left transition ' + (o.down ? 'cursor-not-allowed bg-red-500/10 ring-1 ring-red-500/60' : on ? 'bg-blossom-500/20 ring-1 ring-blossom-500/70' : 'glass hover:bg-white/10')}>
                   <span className={'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ' + (on ? 'border-blossom-400 bg-blossom-500 text-on-accent' : 'border-zinc-600')}>
@@ -127,38 +206,13 @@ export default function SettingsPage() {
           <p className="mt-3 text-xs text-zinc-500">Switching servers from the player only lasts for that viewing session — this setting is your permanent default.</p>
         </Section>
 
-
-        <Section icon={Palette} title="Site theme" hint="The colours of the whole site. Mono (black & white) is the default; the Slime and original pink looks are still here any time.">
-          <div className="grid gap-2 sm:grid-cols-3">
-            {THEMES.map((o) => {
-              const on = theme === o.key
-              return (
-                <button key={o.key} onClick={() => { setThemeState(setTheme(o.key)); setStatus('device') }} aria-pressed={on}
-                  className={'flex flex-col gap-3 rounded-xl p-3 text-left transition ' + (on ? 'bg-blossom-500/20 ring-1 ring-blossom-500/70' : 'glass hover:bg-white/10')}>
-                  <span className="block h-10 w-full rounded-lg ring-1 ring-inset ring-white/15" style={{ background: 'linear-gradient(120deg,' + o.swatch[0] + ',' + o.swatch[1] + ')' }} aria-hidden />
-                  <span className="flex items-start gap-2.5 px-1 pb-0.5">
-                    <span className={'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ' + (on ? 'border-blossom-400 bg-blossom-500 text-on-accent' : 'border-zinc-600')}>
-                      {on ? <Check size={12} strokeWidth={4} /> : null}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="flex flex-wrap items-center gap-x-1.5 font-semibold">{o.name}{o.key === DEFAULT_THEME ? <span className="rounded bg-white/10 px-1.5 py-px text-[10px] font-bold uppercase tracking-wide text-zinc-300">Default</span> : null}</span>
-                      <span className="block text-xs text-zinc-400">{o.note}</span>
-                    </span>
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-          <p className="mt-3 text-xs text-zinc-500">Applies instantly and is remembered on this device.</p>
-        </Section>
-
         <Section icon={Database} title="Data source" hint="Where anime info (posters, details, episode lists) comes from. Automatic uses them in order and is recommended.">
           <div className="grid gap-2 sm:grid-cols-2">
             {SOURCES.map((o) => {
               const off = o.needsSetup && !yume.enabled
               const on = settings.source === o.key
               return (
-                <button key={o.key} onClick={() => save({ source: o.key })} disabled={off}
+                <button key={o.key} onClick={() => save({ source: o.key })} disabled={off} aria-pressed={on}
                   className={'flex items-start gap-3 rounded-xl p-4 text-left transition disabled:cursor-not-allowed disabled:opacity-40 ' + (on ? 'bg-blossom-500/20 ring-1 ring-blossom-500/70' : 'glass hover:bg-white/10')}>
                   <span className={'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ' + (on ? 'border-blossom-400 bg-blossom-500 text-on-accent' : 'border-zinc-600')}>
                     {on ? <Check size={12} strokeWidth={4} /> : null}
@@ -177,7 +231,7 @@ export default function SettingsPage() {
         <Section icon={Languages} title="Default audio" hint="Used when you press Watch from a poster or the Hero banner.">
           <div className="relative inline-flex rounded-lg border border-white/[.07] bg-white/[.03] p-0.5">
             {[['sub', 'Subbed'], ['dub', 'Dubbed']].map(([k, label]) => (
-              <button key={k} onClick={() => save({ lang: k })} className={'relative rounded-lg px-6 py-2 text-sm font-semibold transition ' + (settings.lang === k ? 'text-on-accent' : 'text-zinc-400')}>
+              <button key={k} onClick={() => save({ lang: k })} aria-pressed={settings.lang === k} className={'relative rounded-lg px-6 py-2 text-sm font-semibold transition ' + (settings.lang === k ? 'text-on-accent' : 'text-zinc-400')}>
                 {settings.lang === k ? <motion.span layoutId="setlang" className="absolute inset-0 rounded-md bg-blossom-500" transition={{ type: 'spring', stiffness: 420, damping: 34 }} /> : null}
                 <span className="relative">{label}</span>
               </button>

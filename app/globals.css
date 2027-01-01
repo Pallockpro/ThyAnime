@@ -5,17 +5,17 @@
 /* ─────────────────────────────────────────────────────────────────────────
    DESIGN TOKENS — near-black, flat panels, one accent colour.
    All colours are variables (space-separated R G B so Tailwind's /alpha works).
-   [data-theme=mono]   = Mono theme (black, white & gray)  ← default
+   [data-theme=mono]   = Classic default (black, white & gray)
+   [data-theme=silver] = Modern default
    :root / [data-theme=slime] = Slime theme (cyan + blue accent)
    [data-theme=og]     = OG site theme (the original pink + purple accent)
-   Switched in Settings → Site theme (lib/theme.js). Only the accent changes; the page stays neutral.
-   --on-accent is the text/icon colour used ON an accent fill (white on colour, black on white).
+   Switched in Settings → Appearance (lib/theme.js).
+   --on-accent is the contrasting text/icon colour on an accent fill.
    ───────────────────────────────────────────────────────────────────────── */
 :root {
   --ink: 8 8 9;            /* page background */
   --plum: 20 20 22;        /* cards / panels (kept name: used all over) */
   --panel: 17 17 19;       /* sidebar / list panels */
-  --line: 255 255 255;     /* borders use this at low alpha: border-line/10 */
   --b300: 165 240 255;     /* accent: light → dark */
   --b400: 79 213 255;
   --b500: 30 167 240;
@@ -27,6 +27,27 @@
   --text-grad: rgb(var(--b400));
   --petal: linear-gradient(135deg, #d4f7ff, #4fd5ff);
   --petal-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;   /* slime droplets */
+}
+:root, .on-media {
+  color-scheme: dark;
+  --line: 255 255 255;
+  --z100: 244 244 245;
+  --z200: 228 228 231;
+  --z300: 212 212 216;
+  --z400: 161 161 170;
+  --z500: 113 113 122;
+  --z600: 82 82 91;
+}
+[data-theme='silver'] {
+  --b300: 237 240 245;
+  --b400: 222 227 234;
+  --b500: 220 225 232;
+  --b600: 247 249 252;
+  --accent: 166 175 188;
+  --accent2: 187 195 207;
+  --on-accent: 16 17 20;
+  --petal: linear-gradient(135deg, #f1f4fa, #a6afbc);
+  --petal-radius: 50%;
 }
 [data-theme='mono'] {
   --b300: 255 255 255;
@@ -50,7 +71,7 @@
   --petal-radius: 150% 0 150% 0;                         /* sakura petals */
 }
 
-:root { color-scheme: dark; }
+
 html { scroll-behavior: smooth; }
 body {
   font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -66,18 +87,18 @@ body {
 .no-scrollbar { scrollbar-width: none; }
 
 /* Translucent surface (buttons and chips that sit on images, menus). Flat on the plain page background. */
-.glass { background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .07); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.glass { background: rgb(var(--line) / .05); border: 1px solid rgb(var(--line) / .07); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 /* Solid surface for sections: sidebar lists, episode lists, settings blocks. */
-.panel { background: rgb(var(--panel)); border: 1px solid rgb(255 255 255 / .06); }
-.menu-panel { background: rgb(var(--plum) / .98); border: 1px solid rgb(255 255 255 / .09); }
+.panel { background: rgb(var(--panel)); border: 1px solid rgb(var(--line) / .06); }
+.menu-panel { background: rgb(var(--plum) / .98); border: 1px solid rgb(var(--line) / .09); }
 .dd-scroll { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
 .dd-scroll::-webkit-scrollbar { width: 6px; }
 .dd-scroll::-webkit-scrollbar-track { background: transparent; }
 .dd-scroll::-webkit-scrollbar-thumb { border: 0; }
 /* Kept for older markup: now a solid accent colour instead of a gradient. */
 .text-grad { color: rgb(var(--b400)); }
-.shimmer { position: relative; overflow: hidden; background: rgb(255 255 255 / .045); }
-.shimmer::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgb(255 255 255 / .06), transparent); animation: shimmer 1.6s infinite; }
+.shimmer { position: relative; overflow: hidden; background: rgb(var(--line) / .045); }
+.shimmer::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgb(var(--line) / .06), transparent); animation: shimmer 1.6s infinite; }
 .petal {
   position: absolute; top: 0; background: var(--petal);
   border-radius: var(--petal-radius); opacity: 0; animation: petal linear infinite;
@@ -85,7 +106,199 @@ body {
 /* Small section heading used on the home page and sidebars */
 .sec-title { display: flex; align-items: center; gap: .5rem; font-size: .95rem; font-weight: 700; letter-spacing: .01em; text-transform: uppercase; }
 .sec-title svg { color: rgb(var(--b400)); }
-kbd.k { display: inline-flex; align-items: center; white-space: nowrap; height: 20px; padding: 0 6px; border-radius: 5px; font: 600 11px/1 var(--font-sans), system-ui; color: rgb(161 161 170); background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .08); }
+kbd.k { display: inline-flex; align-items: center; white-space: nowrap; height: 20px; padding: 0 6px; border-radius: 5px; font: 600 11px/1 var(--font-sans), system-ui; color: rgb(var(--z400)); background: rgb(var(--line) / .06); border: 1px solid rgb(var(--line) / .08); }
 @media (prefers-reduced-motion: reduce) {
   .petal { animation: none !important; display: none; }
+}
+
+/* Modern layout. The shared controls keep their Classic sizes without this scope. */
+[data-ui='modern'] {
+  --ink: 13 14 17;
+  --z500: 155 157 167;
+  --z600: 134 136 146;
+  --panel: 23 24 29;
+  --plum: 30 31 37;
+  --nav-h: 4.5rem;
+  --gutter: clamp(1rem, 4vw, 4rem);
+  --scroll-thumb: #44454d;
+  scroll-padding-top: calc(var(--nav-h) + var(--banner-h, 0px) + 1rem);
+}
+[data-ui='modern'] :is(a, button, input):focus-visible {
+  outline: 2px solid rgb(var(--b400));
+  outline-offset: 3px;
+}
+[data-ui='modern'] .panel { border-color: rgb(var(--line) / .08); }
+[data-ui='modern'] .menu-panel { background: rgb(var(--panel)); box-shadow: 0 12px 44px #0007; }
+[data-ui='modern'] .sec-title {
+  font-size: 1.25rem;
+  letter-spacing: -.035em;
+  text-transform: none;
+  gap: .625rem;
+}
+[data-ui='modern'] .sec-title svg { width: 1.25rem; height: 1.25rem; }
+[data-ui='modern'] :is(a, button).bg-blossom-500 {
+  font-weight: 650;
+  box-shadow: none;
+}
+[data-ui='modern'] :is(a, button).glass { min-height: 2.5rem; }
+[data-ui='modern'] :is(a, button):active:not(:disabled) { filter: brightness(.87); }
+[data-ui='modern'] :is(h1, h2) { text-wrap: balance; }
+[data-ui='modern'] h1 { letter-spacing: -.04em; }
+[data-ui='modern'] .nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--nav-h);
+  padding-inline: clamp(.5rem, 1vw, .75rem);
+  color: rgb(var(--z300));
+}
+[data-ui='modern'] .nav-link:hover { color: rgb(var(--line)); }
+[data-ui='modern'] .nav-link[aria-current] {
+  background: transparent;
+  color: rgb(var(--b400));
+}
+[data-ui='modern'] .nav-link[aria-current]::after {
+  content: '';
+  position: absolute;
+  inset: auto .75rem 0;
+  height: 3px;
+  background: rgb(var(--b500));
+}
+[data-ui='modern'] .auth-panel { background: rgb(var(--panel)); }
+[data-ui='modern'] .nav-action {
+  width: 2.625rem;
+  height: 2.625rem;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+}
+[data-ui='modern'] .nav-action:hover { background: rgb(var(--line) / .08); }
+[data-ui='modern'] .nav-action svg { width: 1.25rem; height: 1.25rem; }
+@media (max-width: 767px) {
+  [data-ui='modern'] { --nav-h: 4rem; --gutter: 1rem; }
+  [data-ui='modern'] .nav-action { width: 2.5rem; height: 2.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-ui='modern'] { scroll-behavior: auto; }
+  [data-ui='modern'] .shimmer::after { animation: none; }
+}
+[data-ui='modern'] header input:focus-visible { outline: none; }
+
+[data-ui='modern'] .spotlight {
+  margin-inline: calc(-1 * var(--gutter));
+  width: auto;
+  height: clamp(28rem, 34vw, 32rem);
+  border-radius: 0;
+}
+.spotlight-shade {
+  background:
+    linear-gradient(0deg, rgb(var(--ink)) 1%, transparent 36%),
+    linear-gradient(90deg, rgb(var(--ink)) 0%, rgb(var(--ink) / .89) 25%, rgb(var(--ink) / .58) 48%, transparent 75%);
+}
+@media (max-width: 639px) {
+  [data-ui='modern'] .spotlight { height: clamp(25rem, 115vw, 30rem); }
+  /* Anchor the shade to the text so a second title line still has enough contrast. */
+  .spotlight-copy {
+    padding-top: 8rem;
+    background: linear-gradient(0deg, rgb(var(--ink)) 4rem, rgb(var(--ink) / .73) calc(100% - 8rem), transparent);
+  }
+}
+
+[data-ui='modern'] .poster-rail {
+  --columns: 2.35;
+  --gap: 1rem;
+  gap: var(--gap);
+}
+[data-ui='modern'] .poster-rail > div {
+  width: calc((100% + var(--gap)) / var(--columns) - var(--gap));
+}
+@media (min-width: 640px) { [data-ui='modern'] .poster-rail { --columns: 3; } }
+@media (min-width: 768px) { [data-ui='modern'] .poster-rail { --columns: 4; } }
+@media (min-width: 1024px) { [data-ui='modern'] .poster-rail { --columns: 5; } }
+@media (min-width: 1280px) { [data-ui='modern'] .poster-rail { --columns: 6; --gap: 1.25rem; } }
+@media (min-width: 1536px) { [data-ui='modern'] .poster-rail { --columns: 7; } }
+
+/* Light surfaces use the same contrast steps. Image overlays stay dark. */
+[data-mode='light'] {
+  color-scheme: light;
+  --ink: 247 248 250;
+  --plum: 235 238 242;
+  --panel: 255 255 255;
+  --line: 17 20 27;
+  --z100: 19 22 29;
+  --z200: 32 36 44;
+  --z300: 51 57 67;
+  --z400: 82 89 102;
+  --z500: 96 104 118;
+  --z600: 109 116 128;
+  --scroll-thumb: #b1b6c0;
+}
+[data-mode='light'][data-theme='silver'] {
+  --b300: 37 44 56;
+  --b400: 49 58 72;
+  --b500: 32 38 48;
+  --b600: 53 62 77;
+  --on-accent: 255 255 255;
+}
+[data-mode='light'][data-theme='mono'] {
+  --b300: 0 0 0;
+  --b400: 0 0 0;
+  --b500: 8 8 9;
+  --b600: 48 48 50;
+  --accent2: 64 64 68;
+  --on-accent: 255 255 255;
+}
+[data-mode='light'][data-theme='slime'] {
+  --b300: 0 84 151;
+  --b400: 0 103 172;
+  --b500: 0 108 181;
+  --b600: 0 88 157;
+  --accent2: 0 111 147;
+}
+[data-mode='light'][data-theme='og'] {
+  --b300: 154 22 89;
+  --b400: 179 28 98;
+  --b500: 195 32 104;
+  --b600: 162 22 83;
+  --accent2: 157 43 178;
+}
+[data-ui='modern'][data-mode='dark']:is([data-theme='og'], [data-theme='slime']) {
+  --on-accent: 10 11 14;
+  --b600: var(--b400);
+}
+[data-mode='light'] .glass { background: rgb(var(--line) / .035); }
+[data-mode='light'] .panel,
+[data-mode='light'] .menu-panel,
+[data-mode='light'] .glass:is(section, form, .auth-panel) {
+  background: white;
+  box-shadow: 0 2px 5px rgb(15 23 42 / .04);
+}
+[data-mode='light'] .menu-panel { box-shadow: 0 12px 38px rgb(15 23 42 / .13); }
+[data-mode='light'] .bg-white { background-color: #fff; box-shadow: inset 0 0 0 1px #0002; }
+[data-mode='light'] .spotlight-shade {
+  background:
+    linear-gradient(0deg, rgb(var(--ink)) 1%, transparent 33%),
+    linear-gradient(90deg, rgb(var(--ink)) 3%, rgb(var(--ink) / .96) 22%, rgb(var(--ink) / .74) 42%, transparent 71%);
+}
+@media (max-width: 639px) {
+  .spotlight-shade, [data-mode='light'] .spotlight-shade { background: none; }
+}
+[data-mode='light'] .text-amber-300, [data-mode='light'] .text-amber-300\/80 { color: #934908; }
+[data-mode='light'] .text-emerald-300 { color: #09644c; }
+[data-mode='light'] .text-red-300, [data-mode='light'] .text-red-300\/80 { color: #b22032; }
+.on-media { color: #fff; }
+[data-mode='light'] .on-media .text-amber-300 { color: #fcd34d; }
+
+[data-ui='modern'] .browse-filter > button {
+  width: 100%;
+  min-height: 46px;
+  justify-content: space-between;
+  background: rgb(var(--panel));
+  border-radius: .75rem;
+}
+[data-ui='modern'] .browse-filter > button:hover { border-color: rgb(var(--line) / .3); }
+[data-ui='modern'] .browse-filter > button span { overflow: hidden; text-overflow: ellipsis; }
+[data-ui='modern'] .browse-filter:last-child ul { right: 0; left: auto; }
+@media (max-width: 639px) {
+  [data-ui='modern'] .browse-filter { flex: 1; min-width: 0; }
 }

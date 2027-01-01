@@ -8,9 +8,19 @@ module.exports = {
       // tighter corners than Tailwind's defaults: flat, compact panels
       borderRadius: { xl: '0.625rem', '2xl': '0.75rem', '3xl': '1rem' },
       colors: {
+        // Reuse the existing neutral utilities for both dark and light surfaces.
+        white: 'rgb(var(--line) / <alpha-value>)',
+        zinc: {
+          100: 'rgb(var(--z100) / <alpha-value>)',
+          200: 'rgb(var(--z200) / <alpha-value>)',
+          300: 'rgb(var(--z300) / <alpha-value>)',
+          400: 'rgb(var(--z400) / <alpha-value>)',
+          500: 'rgb(var(--z500) / <alpha-value>)',
+          600: 'rgb(var(--z600) / <alpha-value>)',
+        },
         panel: 'rgb(var(--panel) / <alpha-value>)',
         line: 'rgb(var(--line) / <alpha-value>)',
-        // every colour is a CSS variable (see app/globals.css) so the whole site can switch accent: Mono (default) / Slime / OG
+        // every colour is a CSS variable (see app/globals.css) so the whole site can switch accent: Silver / Mono / Slime / OG
         ink: 'rgb(var(--ink) / <alpha-value>)',
         plum: 'rgb(var(--plum) / <alpha-value>)',
         blossom: {
@@ -21,7 +31,7 @@ module.exports = {
         },
         accent: 'rgb(var(--accent) / <alpha-value>)',
         accent2: 'rgb(var(--accent2) / <alpha-value>)',
-        // text/icons on top of an accent fill (bg-blossom-500 etc.): white for Slime/OG, near-black for Mono
+        // text/icons on top of an accent fill (bg-blossom-500 etc.)
         'on-accent': 'rgb(var(--on-accent) / <alpha-value>)',
       },
       keyframes: {
@@ -44,5 +54,7 @@ module.exports = {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    ({ addVariant }) => addVariant('modern', '[data-ui="modern"] &'),
+  ],
 }

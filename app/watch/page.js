@@ -214,7 +214,7 @@ function WatchInner() {
   const aniId = id || (a && a.id) || 0
   const go = (n, l) => router.push(watchHref(aniId, n, l || lang, mal))
   const pick = (k) => { setSessionServer(k); setSess(k); if (sp.get('srv')) router.replace(watchHref(aniId, ep, lang, mal)) }
-  const pill = 'flex items-center gap-1 rounded-lg border border-white/[.07] bg-white/[.04] px-3 py-2 text-sm font-medium transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-30'
+  const pill = 'flex items-center gap-1 modern:h-11 modern:rounded-full modern:px-4 rounded-lg border border-white/[.07] bg-white/[.04] px-3 py-2 text-sm font-medium transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-30'
   const fq = filter.trim().toLowerCase()
   const match = (x) => String(x.number) === fq || String(x.number).startsWith(fq) || (x.title || '').toLowerCase().includes(fq)
   const shownEps = fq ? eps.filter(match) : eps
@@ -225,14 +225,14 @@ function WatchInner() {
   const movie = single && !!a && a.format === 'MOVIE'
 
   return (
-    <div className="mx-auto max-w-[1600px] px-3 pb-6 pt-4 sm:px-6">
+    <div className="mx-auto max-w-[1600px] px-3 pb-6 pt-4 sm:px-6 modern:px-[var(--gutter)] modern:pt-6">
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <Link href={a ? animeHref(a) : '/'} className="flex min-w-0 items-center gap-2 text-sm text-zinc-400 transition hover:text-white"><ArrowLeft size={15} className="shrink-0" /> <span className="truncate">{a ? a.title : 'Back'}</span></Link>
       </div>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px] modern:gap-6 modern:lg:grid-cols-[minmax(0,1fr)_minmax(320px,28%)]">
         <div>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}
-            className="relative aspect-video w-full overflow-hidden rounded-xl bg-black ring-1 ring-white/[.06]">
+            className="on-media relative aspect-video w-full overflow-hidden rounded-xl bg-black ring-1 ring-white/[.06]">
             {gate ? (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-6 text-center">
                 {a && (a.banner || a.cover) ? <img src={a.banner || a.cover} alt="" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-20 blur-md" /> : null}
@@ -265,15 +265,15 @@ function WatchInner() {
           </motion.div>
 
           {avail.length > 0 && !gate ? (
-            <div className="panel mt-3 flex flex-wrap items-center gap-2 rounded-xl p-3 text-sm">
+            <div className="panel mt-3 flex flex-wrap items-center gap-2 rounded-xl p-3 text-sm modern:mt-4 modern:sm:p-4">
               <span className="mr-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-500"><Server size={14} /> Server</span>
               {avail.map((s) => {
                 const down = !isUp(s)
                 const on = server && server.key === s.key
                 return (
-                  <button key={s.key} aria-disabled={down} onClick={() => { if (!down) pick(s.key) }}
+                  <button key={s.key} aria-disabled={down} aria-pressed={on} onClick={() => { if (!down) pick(s.key) }}
                     title={down ? s.name + ' is down right now — try another server.' : undefined}
-                    className={'flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition ' + (down ? 'cursor-not-allowed bg-red-500/15 text-red-300 ring-1 ring-red-500/60' : on ? 'bg-blossom-500 text-on-accent' : 'border border-white/[.07] bg-white/[.03] text-zinc-300 hover:bg-white/10')}>
+                    className={'flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition modern:min-h-10 modern:rounded-full modern:px-4 modern:text-sm ' + (down ? 'cursor-not-allowed bg-red-500/15 text-red-300 ring-1 ring-red-500/60' : on ? 'bg-blossom-500 text-on-accent' : 'border border-white/[.07] bg-white/[.03] text-zinc-300 hover:bg-white/10')}>
                     {down ? <AlertTriangle size={14} className="shrink-0" /> : null}
                     {s.name}{down ? ' · server down' : ''}
                   </button>
@@ -290,13 +290,13 @@ function WatchInner() {
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <h1 className="truncate text-lg font-bold sm:text-xl">{single ? (a ? a.title : 'Loading…') : <><span className="text-blossom-400">EP {ep}</span>{e && e.title && e.title !== 'Episode ' + ep ? ' · ' + e.title : a ? ' · ' + a.title : ''}</>}</h1>
+              <h1 className="truncate text-lg font-bold sm:text-xl modern:sm:text-2xl">{single ? (a ? a.title : 'Loading…') : <><span className="text-blossom-400">EP {ep}</span>{e && e.title && e.title !== 'Episode ' + ep ? ' · ' + e.title : a ? ' · ' + a.title : ''}</>}</h1>
               <p className="truncate text-sm text-zinc-500">{single ? singleLabel(a) : a ? a.title : ''}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative flex rounded-lg border border-white/[.07] bg-white/[.03] p-0.5">
                 {['sub', 'dub'].map((l) => (
-                  <button key={l} onClick={() => { setLang(l); go(ep, l) }} className={'relative flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold uppercase transition ' + (lang === l ? 'text-on-accent' : 'text-zinc-400 hover:text-white')}>
+                  <button key={l} onClick={() => { setLang(l); go(ep, l) }} aria-pressed={lang === l} className={'relative flex items-center gap-1.5 rounded-md px-3 py-1.5 modern:h-10 text-xs font-bold uppercase transition ' + (lang === l ? 'text-on-accent' : 'text-zinc-400 hover:text-white')}>
                     {lang === l ? <motion.span layoutId="wlang" className="absolute inset-0 rounded-md bg-blossom-500" transition={{ type: 'spring', stiffness: 420, damping: 34 }} /> : null}
                     <span className="relative">{l === 'sub' ? <Captions size={14} /> : <Mic size={14} />}</span><span className="relative">{l}</span>
                   </button>
@@ -349,7 +349,7 @@ function WatchInner() {
               <Link href={animeHref(a)} className="group block">
                 <div className="relative aspect-[2/3] w-full bg-plum">
                   {a.cover ? <img src={a.cover} alt={a.title} referrerPolicy="no-referrer" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" /> : null}
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-4 pt-16">
+                  <div className="on-media absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-4 pt-16">
                     <p className="line-clamp-2 text-lg font-bold leading-snug">{a.title}</p>
                     <p className="mt-1 text-xs text-zinc-300">
                       {[singleLabel(a), a.year, a.duration ? a.duration + ' min' : '', a.score ? '★ ' + fmtScore(a.score) : ''].filter(Boolean).join(' · ')}
@@ -364,27 +364,27 @@ function WatchInner() {
           {seasons && a ? <SeasonPicker a={a} list={seasons} lang={lang} className="shrink-0 border-b border-white/[.06]" /> : null}
           <div className="flex items-center gap-2 border-b border-white/[.06] p-2.5">
             <span className="shrink-0 rounded-md bg-white/[.06] px-2 py-1.5 text-xs font-bold tabular-nums text-zinc-300">{total ? 'EP 1–' + total : 'Episodes'}</span>
-            <label className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border border-white/[.07] bg-white/[.03] px-2.5 focus-within:border-blossom-500/60">
+            <label className="flex h-8 modern:h-10 min-w-0 flex-1 items-center gap-2 rounded-md border border-white/[.07] bg-white/[.03] px-2.5 focus-within:border-blossom-500/60">
               <Search size={14} className="shrink-0 text-zinc-500" />
               <input value={filter} onChange={(ev) => setFilter(ev.target.value)} placeholder="Filter episodes…" aria-label="Filter episodes"
-                className="w-full min-w-0 bg-transparent text-xs outline-none placeholder:text-zinc-500" />
+                className="w-full min-w-0 bg-transparent text-xs outline-none placeholder:text-zinc-500 modern:text-sm modern:max-md:text-base" />
             </label>
           </div>
-          <div className="dd-scroll flex-1 space-y-1 overflow-y-auto p-2">
+          <div className="dd-scroll flex-1 space-y-1 overflow-y-auto p-2 modern:p-3">
             {(eps.length || upcoming.length) && !shownEps.length && !shownUp.length ? <p className="p-4 text-center text-sm text-zinc-500">No episode matches “{filter}”.</p> : null}
             {eps.length === 0 && upcoming.length === 0 ? (epsDone
               ? <p className="p-4 text-sm text-zinc-500">No episode list available for this title. Use Prev / Next to move between episodes.</p>
               : Array.from({ length: 8 }).map((_, i) => <div key={i} className="shimmer h-16 rounded-lg" />)) : shownEps.map((x) => {
               const on = x.number === ep
               return (
-                <Link key={x.number} ref={on ? cur : null} href={watchHref(aniId, x.number, lang, mal)}
+                <Link key={x.number} ref={on ? cur : null} aria-current={on ? 'true' : undefined} href={watchHref(aniId, x.number, lang, mal)}
                   className={'flex items-center gap-3 rounded-lg p-1.5 transition ' + (on ? 'bg-blossom-500/15 ring-1 ring-blossom-500/50' : 'hover:bg-white/[.05]')}>
-                  <div className="relative h-14 w-24 shrink-0 overflow-hidden rounded-md bg-plum">
+                  <div className="on-media relative h-14 w-24 shrink-0 overflow-hidden rounded-md bg-plum">
                     {x.thumbnail ? <img src={x.thumbnail} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover" /> : null}
                     {on ? <span className="absolute inset-0 flex items-center justify-center bg-black/55"><Play size={16} className="fill-white text-white" /></span> : null}
                     <span className="absolute bottom-0.5 left-0.5 rounded bg-black/75 px-1 text-[10px] font-bold">EP {x.number}</span>
                   </div>
-                  <span className={'line-clamp-2 text-[13px] ' + (on ? 'font-semibold text-blossom-300' : 'text-zinc-300')}>{x.title}</span>
+                  <span className={'line-clamp-2 text-[13px] modern:text-sm ' + (on ? 'font-semibold text-blossom-300' : 'text-zinc-300')}>{x.title}</span>
                 </Link>
               )
             })}
@@ -395,7 +395,7 @@ function WatchInner() {
               return (
                 <div key={'u' + x.number} ref={on ? cur : null} title="Not aired yet"
                   className={'flex cursor-default items-center gap-3 rounded-lg p-1.5 ' + (on ? 'bg-amber-400/10 ring-1 ring-amber-400/40' : 'opacity-60')}>
-                  <div className="relative flex h-14 w-24 shrink-0 items-center justify-center overflow-hidden rounded-md bg-plum text-zinc-500">
+                  <div className="on-media relative flex h-14 w-24 shrink-0 items-center justify-center overflow-hidden rounded-md bg-plum text-zinc-500">
                     <CalendarClock size={18} />
                     <span className="absolute bottom-0.5 left-0.5 rounded bg-black/75 px-1 text-[10px] font-bold text-zinc-200">EP {x.number}</span>
                   </div>

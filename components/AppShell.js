@@ -10,7 +10,7 @@ import Banner from './Banner'
 import ContextMenu from './ContextMenu'
 import MemeToast from './MemeToast'
 import { useAuth } from './AuthProvider'
-import { applyTheme, getTheme } from '../lib/theme'
+import { watchAppearance } from '../lib/theme'
 
 function Splash() {
   return (
@@ -22,7 +22,7 @@ function Splash() {
 
 export default function AppShell({ children }) {
   const { maintenance, maintenanceReady, authReady, isAdmin, needsProfile, profileLoading, famHint } = useAuth()
-  useEffect(() => { applyTheme(getTheme()) }, []) // colours + tab icon follow the saved theme
+  useEffect(watchAppearance, [])
 
   // Wait (max ~1.5 s, usually instant thanks to the cache) so visitors never see the site flash before the maintenance page.
   if (!maintenanceReady) return <Splash />
@@ -38,7 +38,7 @@ export default function AppShell({ children }) {
     <>
       <Banner />
       <Navbar />
-      <main className="relative z-10 min-h-[70vh]" style={{ paddingTop: 'calc(var(--banner-h, 0px) + 3.5rem)' }}>{children}</main>
+      <main className="relative z-10 min-h-[70vh]" style={{ paddingTop: 'calc(var(--banner-h, 0px) + var(--nav-h, 3.5rem))' }}>{children}</main>
       <Footer />
       <ContextMenu />
       <MemeToast />

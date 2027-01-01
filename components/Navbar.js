@@ -3,17 +3,17 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Menu, Search, Shuffle, X } from 'lucide-react'
+import { Clapperboard, Compass, House, Menu, Newspaper, Search, Settings, Shuffle, TrendingUp, X } from 'lucide-react'
 import { api, animeHref } from '../lib/api'
 import UserMenu from './UserMenu'
 import { Wordmark } from './Logo'
 
 const LINKS = [
-  ['Home', '/'],
-  ['Browse', '/search/'],
-  ['Trending', '/search/?sort=TRENDING_DESC'],
-  ['Movies', '/search/?format=MOVIE'],
-  ['News', '/news/'],
+  ['Home', '/', House],
+  ['Browse', '/search/', Compass],
+  ['Trending', '/search/?sort=TRENDING_DESC', TrendingUp],
+  ['Movies', '/search/?format=MOVIE', Clapperboard],
+  ['News', '/news/', Newspaper],
 ]
 
 // Which nav link is highlighted. Trending/Movies/Browse all live on /search/, so the query string decides.
@@ -32,10 +32,11 @@ function NavLinks({ pathname, sp, vertical, onPick }) {
   const current = activeLink(pathname, sp)
   return (
     <nav className={vertical ? 'flex flex-col gap-1' : 'hidden items-center gap-0.5 lg:flex'}>
-      {LINKS.map(([name, href]) => (
-        <Link key={name} href={href} onClick={onPick}
-          className={(vertical ? 'rounded-lg px-3 py-2.5 text-[15px] ' : 'rounded-md px-3 py-1.5 text-sm ') + 'font-medium transition-colors ' +
-            (current === name ? 'bg-white/[.07] text-white' : 'text-zinc-400 hover:text-white')}>
+      {LINKS.map(([name, href, Icon]) => (
+        <Link key={name} href={href} onClick={onPick} aria-current={current === name ? 'page' : undefined}
+          className={(vertical ? 'rounded-lg px-3 py-2.5 text-[15px] modern:flex modern:items-center modern:gap-3 ' : 'nav-link rounded-md px-3 py-1.5 text-sm ') +
+            'font-medium transition-colors ' + (current === name ? 'bg-white/[.07] text-white modern:text-blossom-400' : 'text-zinc-400 hover:text-white')}>
+          {vertical && <Icon size={19} className="hidden modern:block" />}
           {name}
         </Link>
       ))}
@@ -72,6 +73,7 @@ export default function Navbar() {
   // Ctrl/⌘+K or "/" jumps to the search box (not while typing somewhere else)
   useEffect(() => {
     const h = (e) => {
+      if (e.key === 'Escape') { setDrawer(false); setOpen(false); setFocus(false); input.current?.blur(); return }
       const tag = (e.target && e.target.tagName) || ''
       const typing = tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)
       if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing)) {
@@ -116,7 +118,7 @@ export default function Navbar() {
     e.preventDefault()
     const t = q.trim()
     if (!t) return
-    setFocus(false)
+    setFocus(false); setOpen(false)
     router.push('/search/?q=' + encodeURIComponent(t))
   }
 
@@ -134,32 +136,32 @@ export default function Navbar() {
       .finally(() => setRolling(false))
   }
 
-  const iconBtn = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[.07] bg-white/[.04] text-zinc-300 transition hover:bg-white/10 hover:text-white'
+  const iconBtn = 'nav-action flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[.07] bg-white/[.04] text-zinc-300 transition hover:bg-white/10 hover:text-white'
 
   return (
     <>
       <header style={{ top: 'var(--banner-h, 0px)' }}
-        className={'fixed inset-x-0 z-50 border-b transition-colors duration-200 ' + (scrolled ? 'border-white/[.06] bg-ink/95 backdrop-blur-md' : 'border-transparent bg-ink')}>
-        <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-3 px-3 sm:px-6">
-          <button onClick={() => setDrawer(true)} aria-label="Open menu" className={iconBtn + ' lg:hidden'}><Menu size={18} /></button>
+        className={'fixed inset-x-0 z-50 border-b modern:border-white/[.08] transition-colors duration-200 ' + (scrolled ? 'border-white/[.06] bg-ink/95 backdrop-blur-md' : 'border-transparent bg-ink')}>
+        <div className="mx-auto flex h-[var(--nav-h,3.5rem)] max-w-[1600px] items-center gap-3 px-3 sm:px-6 modern:gap-1 modern:px-[var(--gutter)] modern:sm:gap-3">
+          <button onClick={() => setDrawer(true)} aria-label="Open menu" className={iconBtn + ' lg:hidden modern:-ml-2'}><Menu size={18} /></button>
           <Link href="/" className="shrink-0" aria-label="ThyAnime home"><Wordmark size={30} /></Link>
-          <div className="ml-3 hidden lg:block">
+          <div className="ml-3 hidden lg:block modern:xl:ml-7">
             <Suspense fallback={<NavLinks pathname={pathname} />}>
               <NavLinksWithParams pathname={pathname} />
             </Suspense>
           </div>
 
-          <div className="ml-auto flex items-center gap-1.5 sm:gap-2 lg:ml-6 lg:flex-1 lg:justify-end">
-            <div ref={box} className={open ? 'fixed inset-x-3 top-[calc(var(--banner-h,0px)+0.5rem)] z-50 md:relative md:inset-auto md:top-auto md:w-full md:max-w-md' : 'relative hidden w-full max-w-md md:block'}>
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2 lg:ml-6 lg:flex-1 lg:justify-end modern:min-w-0 modern:gap-0 modern:sm:gap-1 modern:md:flex-1 modern:md:justify-end">
+            <div ref={box} className={open ? 'fixed inset-x-3 top-[calc(var(--banner-h,0px)+0.5rem)] z-50 md:relative md:inset-auto md:top-auto md:w-full md:max-w-md modern:max-md:top-[calc(var(--banner-h,0px)+.65rem)] modern:md:max-w-sm modern:md:mr-2 modern:min-w-0' : 'relative hidden w-full max-w-md md:block modern:min-w-0 modern:max-w-sm modern:mr-2'}>
               <form onSubmit={submit}
-                className={'flex h-9 items-center gap-2 rounded-lg border bg-white/[.04] px-3 transition ' + (focus ? 'border-blossom-500/60 bg-white/[.06]' : 'border-white/[.07]')}>
-                <Search size={15} className="shrink-0 text-zinc-500" />
+                className={'flex h-9 items-center gap-2 rounded-lg border bg-white/[.04] px-3 transition modern:h-[42px] modern:gap-2.5 modern:rounded-full modern:bg-plum modern:px-4 modern:focus-within:border-blossom-400 ' + (focus ? 'border-blossom-500/60 bg-white/[.06]' : 'border-white/[.07]')}>
+                <Search size={15} className="shrink-0 text-zinc-500 modern:h-[18px] modern:w-[18px]" />
                 <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => { setFocus(true); api.warmSearch() }}
                   placeholder="Search anime" autoComplete="off" aria-label="Search anime"
-                  className="w-full bg-transparent text-sm outline-none placeholder:text-zinc-500" />
+                  className="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-zinc-500 modern:placeholder:text-zinc-400 modern:max-md:text-base" />
                 {busy ? <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-blossom-500 border-t-transparent" />
                   : !focus && !open ? <kbd className="k hidden md:inline-flex">Ctrl K</kbd> : null}
-                {open ? <button type="button" onClick={() => setOpen(false)} aria-label="Close search" className="md:hidden"><X size={16} /></button> : null}
+                {open ? <button type="button" onClick={() => { setOpen(false); setFocus(false) }} aria-label="Close search" className="md:hidden modern:p-2"><X size={16} /></button> : null}
               </form>
               <AnimatePresence>
                 {focus && q.trim().length >= 2 && (sugg.length > 0 || settled === q.trim()) ? (
@@ -182,7 +184,7 @@ export default function Navbar() {
                 ) : null}
               </AnimatePresence>
             </div>
-            {!open ? <button onClick={() => setOpen(true)} aria-label="Search" className={iconBtn + ' md:hidden'}><Search size={17} /></button> : null}
+            {!open ? <button onClick={() => { setOpen(true); requestAnimationFrame(() => input.current?.focus()) }} aria-label="Search" className={iconBtn + ' md:hidden'}><Search size={17} /></button> : null}
             <button onClick={random} aria-label="Random anime" title="Random anime" className={iconBtn}>
               {rolling ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-blossom-500 border-t-transparent" /> : <Shuffle size={16} />}
             </button>
@@ -207,7 +209,9 @@ export default function Navbar() {
                 <NavLinksWithParams pathname={pathname} vertical onPick={() => setDrawer(false)} />
               </Suspense>
               <div className="mt-auto border-t border-white/[.06] pt-3">
-                <Link href="/settings/" className="block rounded-lg px-3 py-2.5 text-[15px] font-medium text-zinc-400 hover:text-white">Settings</Link>
+                <Link href="/settings/" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-medium text-zinc-400 hover:text-white">
+                  <Settings size={19} className="hidden modern:block" />Settings
+                </Link>
               </div>
             </motion.aside>
           </>

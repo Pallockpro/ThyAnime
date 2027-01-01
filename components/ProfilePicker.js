@@ -26,7 +26,7 @@ export default function ProfilePicker() {
       <span className="relative block rounded-2xl ring-2 ring-transparent transition group-hover:ring-white/70 group-focus-visible:ring-white/70">
         <Avatar avatar={p.avatar} name={p.name} size={128} rounded="rounded-2xl" className="!h-28 !w-28 sm:!h-36 sm:!w-36" />
         {manage ? (
-          <span className="absolute inset-0 flex items-center justify-center rounded-2xl bg-black/55 text-white"><Pencil size={30} /></span>
+          <span className="absolute inset-0 flex items-center justify-center rounded-2xl bg-black/55 text-[#fff]"><Pencil size={30} /></span>
         ) : null}
         {p.google ? <span title={p.google.email} className="absolute -bottom-1.5 -right-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-white text-xs font-bold text-zinc-800 shadow">G</span> : null}
       </span>
