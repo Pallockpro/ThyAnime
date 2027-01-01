@@ -111,11 +111,11 @@ function SearchInner() {
   const shown = hasNext && !moreErr && cols > 1 && items.length > cols ? items.slice(0, items.length - (items.length % cols)) : items
   const skeletons = (n) => Array.from({ length: n }, (_, k) => <CardSkeleton key={'sk' + k} />)
 
-  const chip = (on) => 'relative rounded-md px-3.5 py-1.5 text-sm font-medium transition ' + (on ? 'text-on-accent' : 'text-zinc-400 hover:text-white')
+  const chip = (on) => 'relative rounded-md px-3.5 py-1.5 text-sm font-medium transition modern:shrink-0 modern:py-2 modern:sm:px-4 ' + (on ? 'text-on-accent' : 'text-zinc-400 hover:text-white')
 
   return (
-    <div className="mx-auto max-w-[1600px] px-3 pb-10 pt-6 sm:px-6">
-      <h1 className="text-2xl font-bold sm:text-3xl">
+    <div className="mx-auto max-w-[1600px] px-3 pb-10 pt-6 sm:px-6 modern:px-[var(--gutter)] modern:md:pt-10">
+      <h1 className="text-2xl font-bold sm:text-3xl modern:break-words modern:sm:text-4xl">
         {q ? <>Results for <span className="text-grad">“{q}”</span></> : 'Browse anime'}
       </h1>
       {hint ? (
@@ -130,24 +130,24 @@ function SearchInner() {
         </p>
       ) : null}
 
-      <div className="relative z-30 mt-6 flex flex-wrap items-center gap-3">
-        <div className="flex flex-wrap rounded-lg border border-white/[.07] bg-white/[.03] p-0.5">
+      <div className="relative z-30 mt-6 flex flex-wrap items-center gap-3 modern:border-b modern:border-white/10 modern:pb-5">
+        <div className="flex flex-wrap rounded-lg border border-white/[.07] bg-white/[.03] p-0.5 modern:rounded-xl modern:bg-panel modern:p-1 modern:max-sm:grid modern:max-sm:w-full modern:max-sm:grid-cols-3">
           {FORMATS.map(([v, label]) => (
-            <button key={v} onClick={() => setParam('format', v)} className={chip(format === v)}>
-              {format === v ? <motion.span layoutId="fmtpill" className="absolute inset-0 rounded-md bg-blossom-500" transition={{ type: 'spring', stiffness: 420, damping: 34 }} /> : null}
+            <button key={v} aria-pressed={format === v} onClick={() => setParam('format', v)} className={chip(format === v)}>
+              {format === v ? <motion.span layoutId="fmtpill" className="absolute inset-0 rounded-md modern:rounded-lg bg-blossom-500" transition={{ type: 'spring', stiffness: 420, damping: 34 }} /> : null}
               <span className="relative">{label}</span>
             </button>
           ))}
         </div>
-        <Dropdown label="Genre" value={genre} onChange={(v) => setParam('genre', v)} options={GENRE_OPTIONS} />
-        <Dropdown label="Sort by" value={sort} onChange={(v) => setParam('sort', v)} options={SORTS} />
+        <Dropdown className="browse-filter modern:lg:ml-auto" label="Genre" value={genre} onChange={(v) => setParam('genre', v)} options={GENRE_OPTIONS} />
+        <Dropdown className="browse-filter" label="Sort by" value={sort} onChange={(v) => setParam('sort', v)} options={SORTS} />
       </div>
 
       {provider && provider !== expectedProvider() ? (
         <p className="mt-4 text-xs text-amber-300/80">{SOURCE_LABEL[expectedProvider()]} is unavailable right now — showing results from {SOURCE_LABEL[provider] || provider}.{provider === 'jikan' ? ' (genre filter may be ignored)' : ''}</p>
       ) : null}
 
-      <div className="mt-8">
+      <div className="mt-8 modern:mt-6">
         {!loading && err && !items.length ? (
           <p className="py-20 text-center text-zinc-400">{err}</p>
         ) : !loading && items.length === 0 ? (
@@ -157,7 +157,7 @@ function SearchInner() {
           </motion.div>
         ) : (
           <>
-            <div ref={setGridEl} className={'grid grid-cols-2 gap-x-3 gap-y-6 ' + GRID_COLS}>
+            <div ref={setGridEl} className={'grid grid-cols-2 gap-x-3 gap-y-6 modern:gap-x-4 modern:gap-y-8 modern:xl:gap-x-5 ' + GRID_COLS}>
               {loading ? skeletons((cols || 6) * 3) : shown.map((a, i) => <AnimeCard key={(a.id || 'm' + a.malId) + '-' + i} a={a} i={cols ? i % cols : i} />)}
               {/* the next page's placeholders sit right in the grid, filling the next row instead of leaving a gap */}
               {!loading && more ? skeletons(Math.max(cols, 2)) : null}

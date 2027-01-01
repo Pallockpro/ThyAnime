@@ -10,7 +10,7 @@ const COLS = [
 export default function Footer() {
   return (
     <footer className="relative z-10 mt-16 border-t border-white/[.06] bg-panel/60">
-      <div className="mx-auto flex max-w-[1600px] flex-col gap-8 px-4 py-10 sm:px-6 md:flex-row md:justify-between">
+      <div className="mx-auto flex max-w-[1600px] flex-col gap-8 px-4 py-10 sm:px-6 modern:px-[var(--gutter)] md:flex-row md:justify-between">
         <div className="max-w-sm">
           <Wordmark size={30} />
           <p className="mt-3 text-xs leading-relaxed text-zinc-500">
@@ -36,7 +36,7 @@ export default function Footer() {
         </div>
       </div>
       <div className="border-t border-white/[.05]">
-        <p className="mx-auto max-w-[1600px] px-4 py-4 text-xs text-zinc-600 sm:px-6">© {new Date().getFullYear()} ThyAnime</p>
+        <p className="mx-auto max-w-[1600px] px-4 py-4 text-xs text-zinc-600 sm:px-6 modern:px-[var(--gutter)]">© {new Date().getFullYear()} ThyAnime</p>
       </div>
     </footer>
   )

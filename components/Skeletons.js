@@ -25,7 +25,7 @@ export function RowSkeleton() {
   )
 }
 export function HeroSkeleton() {
-  return <div className="shimmer h-[clamp(360px,40vw,480px)] w-full rounded-xl" />
+  return <div className="spotlight shimmer h-[clamp(360px,40vw,480px)] w-full rounded-xl" />
 }
 export function ListSkeleton({ n = 6 }) {
   return (

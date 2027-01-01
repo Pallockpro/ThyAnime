@@ -46,7 +46,7 @@ function AirRow({ s, now, i }) {
   const past = s.airingAt * 1000 < now
   return (
     <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 12) * 0.03 }}>
-      <Link href={animeHref(a)} className="glass group flex items-center gap-4 rounded-2xl p-3 transition hover:bg-white/10">
+      <Link href={animeHref(a)} className="glass group flex items-center gap-4 rounded-2xl p-3 transition hover:bg-white/10 modern:bg-panel modern:sm:p-4 modern:hover:border-blossom-500/50">
         <img src={a.cover} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-24 w-16 shrink-0 rounded-lg object-cover ring-1 ring-white/10 sm:h-28 sm:w-20" />
         <div className="min-w-0 flex-1">
           <h3 className="line-clamp-2 text-sm font-semibold leading-snug transition-colors group-hover:text-blossom-400 sm:text-base">{a.title}</h3>
@@ -115,11 +115,11 @@ function Schedule({ now }) {
     <div>
       <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
         {days.map((d, i) => (
-          <button key={i} onClick={() => setSel(i)}
-            className={'relative shrink-0 rounded-2xl px-4 py-2 text-center transition ' + (sel === i ? 'text-on-accent' : 'glass text-zinc-400 hover:text-white')}>
-            {sel === i ? <motion.span layoutId="daypill" className="absolute inset-0 rounded-2xl bg-gradient-to-br from-blossom-500 to-accent" transition={{ type: 'spring', stiffness: 400, damping: 34 }} /> : null}
+          <button key={i} aria-pressed={sel === i} onClick={() => setSel(i)}
+            className={'relative shrink-0 rounded-2xl px-4 py-2 text-center transition modern:py-3 modern:lg:flex-1 ' + (sel === i ? 'text-on-accent' : 'glass text-zinc-400 hover:text-white')}>
+            {sel === i ? <motion.span layoutId="daypill" className="absolute inset-0 rounded-2xl bg-gradient-to-br from-blossom-500 to-accent modern:bg-none modern:bg-blossom-500" transition={{ type: 'spring', stiffness: 400, damping: 34 }} /> : null}
             <span className="relative block text-sm font-semibold">{label(d, i)}</span>
-            <span className="relative block text-[11px] opacity-80">{d.toLocaleDateString([], { month: 'short', day: 'numeric' })}{rows ? ' · ' + counts[i] : ''}</span>
+            <span className="relative block text-[11px] opacity-80 modern:mt-1 modern:text-xs">{d.toLocaleDateString([], { month: 'short', day: 'numeric' })}{rows ? ' · ' + counts[i] : ''}</span>
           </button>
         ))}
       </div>
@@ -258,18 +258,18 @@ export default function News() {
   const pick = (k) => { setTab(k); try { window.history.replaceState(null, '', '#' + k) } catch (e) {} }
 
   return (
-    <div className="mx-auto max-w-[1600px] px-3 pb-10 pt-6 sm:px-6">
+    <div className="mx-auto max-w-[1600px] px-3 pb-10 pt-6 sm:px-6 modern:px-[var(--gutter)] modern:md:pt-10">
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
         <h1 className="flex items-center gap-3 text-3xl font-bold sm:text-4xl"><Newspaper className="text-blossom-400" size={30} /> <span className="text-grad">Anime News</span></h1>
         <p className="mt-2 text-sm text-zinc-400">Upcoming episodes and countdowns, brand-new anime that are about to premiere, and what just aired.</p>
       </motion.div>
 
-      <div className="no-scrollbar -mx-4 mb-6 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+      <div className="no-scrollbar -mx-4 mb-6 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0 modern:border-b modern:border-white/10 modern:pb-5">
         {TABS.map(([k, name, Icon]) => (
-          <button key={k} onClick={() => pick(k)}
-            className={'relative flex shrink-0 items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition ' + (tab === k ? 'text-on-accent' : 'border border-white/[.07] bg-white/[.03] text-zinc-300 hover:text-white')}>
-            {tab === k ? <motion.span layoutId="newstab" className="absolute inset-0 rounded-lg bg-blossom-500" transition={{ type: 'spring', stiffness: 400, damping: 34 }} /> : null}
-            <Icon size={16} className="relative" /><span className="relative">{name}</span>
+          <button key={k} aria-pressed={tab === k} onClick={() => pick(k)}
+            className={'relative flex shrink-0 items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition modern:rounded-full modern:py-3 ' + (tab === k ? 'text-on-accent' : 'border border-white/[.07] bg-white/[.03] text-zinc-300 hover:text-white')}>
+            {tab === k ? <motion.span layoutId="newstab" className="absolute inset-0 rounded-lg modern:rounded-full bg-blossom-500" transition={{ type: 'spring', stiffness: 400, damping: 34 }} /> : null}
+            <Icon size={16} className="relative modern:h-[18px] modern:w-[18px]" /><span className="relative">{name}</span>
           </button>
         ))}
       </div>

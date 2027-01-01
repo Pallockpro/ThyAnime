@@ -2,8 +2,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
-import { CalendarClock, ChevronDown, ChevronLeft, ChevronRight, Clapperboard, Flame, Sparkles, Star, Trophy, Tv } from 'lucide-react'
+import { CalendarClock, ChevronDown, ChevronLeft, ChevronRight, Clapperboard, Flame, Sparkles, Star, Trophy, Tv, TrendingUp, ListFilter } from 'lucide-react'
 import Hero from '../components/Hero'
+import Row from '../components/Row'
+import { getAppearance } from '../lib/theme'
 import ContinueRow from '../components/ContinueRow'
 import AnimeCard from '../components/AnimeCard'
 import { GridSkeleton, HeroSkeleton, ListSkeleton } from '../components/Skeletons'
@@ -21,7 +23,7 @@ const DOT = { RELEASING: 'bg-emerald-400', FINISHED: 'bg-sky-400', NOT_YET_RELEA
 
 function Panel({ title, icon, action, children, className = '' }) {
   return (
-    <section className={'panel rounded-xl p-3 sm:p-4 ' + className}>
+    <section className={'panel min-w-0 rounded-xl p-3 sm:p-4 modern:sm:p-5 ' + className}>
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="sec-title">{icon}{title}</h2>
         {action}
@@ -35,14 +37,14 @@ function Panel({ title, icon, action, children, className = '' }) {
 function ListItem({ a, rank, extra, href }) {
   return (
     <Link href={href || animeHref(a)} className="group flex items-center gap-3 rounded-lg p-1.5 transition hover:bg-white/[.05]">
-      {rank ? <span className={'w-6 shrink-0 text-center text-lg font-extrabold tabular-nums ' + (rank <= 3 ? 'text-blossom-400' : 'text-zinc-600')}>{rank}</span> : null}
-      <img src={a.cover} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-[60px] w-11 shrink-0 rounded-md bg-plum object-cover" />
+      {rank ? <span className={'w-6 shrink-0 text-center text-lg font-extrabold tabular-nums modern:mr-1 modern:text-2xl modern:italic modern:tracking-tighter ' + (rank <= 3 ? 'text-blossom-400' : 'text-zinc-600')}>{rank}</span> : null}
+      <img src={a.cover} alt="" onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} loading="lazy" referrerPolicy="no-referrer" className="h-[60px] w-11 modern:h-[72px] modern:w-[52px] shrink-0 rounded-md bg-plum object-cover" />
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1.5 text-[13px] font-semibold leading-snug text-zinc-100 transition-colors group-hover:text-blossom-400">
+        <span className="flex items-center gap-1.5 text-[13px] modern:text-sm font-semibold leading-snug text-zinc-100 transition-colors group-hover:text-blossom-400">
           {DOT[a.status] ? <span className={'h-1.5 w-1.5 shrink-0 rounded-full ' + DOT[a.status]} /> : null}
           <span className="line-clamp-1">{a.title}</span>
         </span>
-        <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] font-medium text-zinc-500">
+        <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] modern:text-xs font-medium text-zinc-500">
           {a.format ? <span>{a.format.replace('_', ' ')}</span> : null}
           {a.year ? <span>{a.year}</span> : null}
           {a.episodes ? <span className="flex items-center gap-0.5"><Tv size={11} />{a.episodes}</span> : null}
@@ -62,7 +64,7 @@ function ExpandList({ items, render, start = 5, max = 10 }) {
       <div className="space-y-0.5">{shown.map(render)}</div>
       {items.length > start ? (
         <button onClick={() => setOpen((o) => !o)} aria-label={open ? 'Show less' : 'Show more'}
-          className="mt-2 flex w-full items-center justify-center rounded-lg py-1.5 text-zinc-500 transition hover:bg-white/[.04] hover:text-white">
+          aria-expanded={open} className="mt-2 flex w-full modern:min-h-10 modern:bg-white/[.035] items-center justify-center rounded-lg py-1.5 text-zinc-500 transition hover:bg-white/[.04] hover:text-white">
           <ChevronDown size={18} className={'transition-transform ' + (open ? 'rotate-180' : '')} />
         </button>
       ) : null}
@@ -111,14 +113,14 @@ function Schedule() {
     return () => ac.abort()
   }, [day])
   return (
-    <Panel title="Airing schedule" icon={<CalendarClock size={17} />}
+    <Panel title="Airing schedule" className="modern:lg:order-4 modern:lg:col-span-3" icon={<CalendarClock size={17} />}
       action={<Link href="/news/" className="text-xs font-medium text-zinc-500 hover:text-white">View all</Link>}>
       <div className="no-scrollbar -mx-1 mb-3 flex gap-1 overflow-x-auto px-1">
         {days.map((d) => (
           <button key={d.k} onClick={() => setDay(d.k)}
             className={'shrink-0 rounded-md px-2.5 py-1.5 text-left transition ' + (day === d.k ? 'bg-blossom-500 text-on-accent' : 'text-zinc-400 hover:bg-white/[.05] hover:text-white')}>
             <span className="block text-xs font-bold">{d.name}</span>
-            <span className={'block text-[10px] ' + (day === d.k ? 'text-white/80' : 'text-zinc-600')}>{d.date}</span>
+            <span className={'block text-[10px] ' + (day === d.k ? 'text-on-accent/80' : 'text-zinc-600')}>{d.date}</span>
           </button>
         ))}
       </div>
@@ -144,6 +146,8 @@ export default function Home() {
   const [hist, setHist] = useState([])
   const [tick, setTick] = useState(0)
   const [tab, setTab] = useState('trending')
+  const [genresOpen, setGenresOpen] = useState(false)
+  const [modern] = useState(() => getAppearance().ui === 'modern')
   const [soon, setSoon] = useState(null)
 
   useEffect(() => {
@@ -189,65 +193,100 @@ export default function Home() {
   )
 
   return (
-    <div className="mx-auto max-w-[1600px] px-3 pt-3 sm:px-6">
-      {!data ? <HeroSkeleton /> : <Hero items={hero} />}
-      <GenreStrip />
+    <div className="mx-auto max-w-[1600px] px-3 pt-3 sm:px-6 modern:px-[var(--gutter)] modern:pt-0">
+      {!data ? <HeroSkeleton /> : <Hero items={hero} modern={modern} />}
+      {!modern && <GenreStrip />}
 
       {data && data.provider && data.provider !== expectedProvider() ? (
-        <p className="mt-3 text-xs text-amber-300/80">
+        <p className="mt-3 text-xs text-amber-300/80 modern:mt-1 modern:text-zinc-500">
           {SOURCE_LABEL[expectedProvider()]} is unavailable right now — showing data from {SOURCE_LABEL[data.provider] || data.provider}.
         </p>
       ) : null}
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="min-w-0 space-y-6">
+      <div className="mt-6 grid gap-6 modern:mt-4 lg:grid-cols-[minmax(0,1fr)_340px] modern:gap-8 modern:lg:grid-cols-6 modern:items-start">
+        <div className="min-w-0 space-y-6 modern:contents modern:space-y-0">
           {hist.length ? (
-            <ContinueRow items={hist} />
+            <div className="min-w-0 modern:col-span-full"><ContinueRow items={hist} /></div>
           ) : null}
 
-          <section>
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex rounded-lg border border-white/[.07] bg-white/[.03] p-0.5">
-                {TABS.map(([k, label]) => (
-                  <button key={k} onClick={() => setTab(k)}
-                    className={'relative rounded-md px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide transition ' + (tab === k ? 'text-white' : 'text-zinc-500 hover:text-zinc-200')}>
-                    {tab === k ? <motion.span layoutId="hometab" className="absolute inset-0 rounded-md bg-white/10" transition={{ type: 'spring', stiffness: 500, damping: 38 }} /> : null}
-                    <span className="relative">{label}</span>
-                  </button>
-                ))}
+          {modern ? (
+            <Row title={tabMeta[1]} items={tabItems} className="col-span-full min-w-0" header={
+              <div className="flex min-w-0 flex-1 items-center gap-1 sm:gap-4">
+                <div className="mr-auto flex items-center gap-3 min-[370px]:gap-4 md:gap-7" role="group" aria-label="Featured lists">
+                  {TABS.map(([k, label]) => (
+                    <button key={k} onClick={() => setTab(k)} aria-pressed={tab === k}
+                      className={'relative flex h-11 items-center gap-2 text-sm font-semibold tracking-tight transition-colors min-[370px]:text-base md:text-xl ' +
+                        (tab === k ? 'text-white after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-blossom-500' : 'text-zinc-400 hover:text-white')}>
+                      {k === 'trending' && <TrendingUp className="hidden sm:block" size={24} strokeWidth={2.5} />}
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <button onClick={() => setGenresOpen(!genresOpen)} aria-expanded={genresOpen} aria-label="Browse genres"
+                  className={'flex h-10 w-8 items-center justify-center gap-2 rounded-lg min-[370px]:w-10 sm:w-auto sm:px-2.5 text-sm font-medium transition hover:bg-white/10 ' +
+                    (genresOpen ? 'bg-white/10 text-blossom-400' : 'text-zinc-300')}>
+                  <ListFilter size={18} /><span className="hidden sm:inline">Genres</span><ChevronDown size={15} className={'hidden sm:block ' + (genresOpen ? 'rotate-180' : '')} />
+                </button>
+                <Link href={tabMeta[2]} aria-label="View all" className="flex h-10 min-w-8 items-center justify-center gap-1 text-sm font-medium text-zinc-400 hover:text-white min-[370px]:min-w-10">
+                  <span className="hidden sm:inline">View all</span><ChevronRight size={19} />
+                </Link>
               </div>
-              <Link href={tabMeta[2]} className="flex items-center gap-1 text-xs font-medium text-zinc-500 transition hover:text-white">View all <ChevronRight size={14} /></Link>
-            </div>
-            {!data ? <GridSkeleton n={10} cols="sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5" /> : (
-              <AnimatePresence mode="wait">
-                <motion.div key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}
-                  className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
-                  {tabItems.slice(0, 20).map((a, i) => <AnimeCard key={(a.id || a.malId) + '-' + i} a={a} i={i} />)}
-                </motion.div>
-              </AnimatePresence>
-            )}
-          </section>
+            }>
+              {genresOpen && (
+                <div className="mb-5 flex flex-wrap gap-2">
+                  {GENRES.map((g) => (
+                    <Link key={g} href={'/search/?genre=' + encodeURIComponent(g)}
+                      className="rounded-lg border border-white/10 bg-panel px-4 py-2 text-sm font-medium transition hover:border-blossom-500 hover:text-white">{g}</Link>
+                  ))}
+                </div>
+              )}
+              {!data && <GridSkeleton n={6} cols="sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6" />}
+            </Row>
+          ) : (
+            <section>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex rounded-lg border border-white/[.07] bg-white/[.03] p-0.5">
+                  {TABS.map(([k, label]) => (
+                    <button key={k} onClick={() => setTab(k)}
+                      className={'relative rounded-md px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide transition ' + (tab === k ? 'text-white' : 'text-zinc-500 hover:text-zinc-200')}>
+                      {tab === k ? <motion.span layoutId="hometab" className="absolute inset-0 rounded-md bg-white/10" transition={{ type: 'spring', stiffness: 500, damping: 38 }} /> : null}
+                      <span className="relative">{label}</span>
+                    </button>
+                  ))}
+                </div>
+                <Link href={tabMeta[2]} className="flex items-center gap-1 text-xs font-medium text-zinc-500 transition hover:text-white">View all <ChevronRight size={14} /></Link>
+              </div>
+              {!data ? <GridSkeleton n={10} cols="sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5" /> : (
+                <AnimatePresence mode="wait">
+                  <motion.div key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}
+                    className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
+                    {tabItems.slice(0, 20).map((a, i) => <AnimeCard key={(a.id || a.malId) + '-' + i} a={a} i={i} />)}
+                  </motion.div>
+                </AnimatePresence>
+              )}
+            </section>
+          )}
 
-          <div className="grid gap-6 md:grid-cols-2">
-            <Panel title="Top rated" icon={<Trophy size={17} />}
+          <div className="grid gap-6 md:grid-cols-2 modern:contents">
+            <Panel title="Top rated" className="modern:lg:order-2 modern:lg:col-span-2" icon={<Trophy size={17} />}
               action={<Link href="/search/?sort=SCORE_DESC" className="text-xs font-medium text-zinc-500 hover:text-white">View all</Link>}>
               {!data ? <ListSkeleton n={5} /> : <ExpandList items={rails.top || []} render={(a, k) => <ListItem key={(a.id || a.malId) + '-' + k} a={a} />} />}
             </Panel>
-            <Panel title="Top movies" icon={<Clapperboard size={17} />}
+            <Panel title="Top movies" className="modern:lg:order-3 modern:lg:col-span-2" icon={<Clapperboard size={17} />}
               action={<Link href="/search/?format=MOVIE" className="text-xs font-medium text-zinc-500 hover:text-white">View all</Link>}>
               {!data ? <ListSkeleton n={5} /> : <ExpandList items={rails.movies || []} render={(a, k) => <ListItem key={(a.id || a.malId) + '-' + k} a={a} />} />}
             </Panel>
           </div>
         </div>
 
-        <aside className="min-w-0 space-y-6">
-          <Panel title="Top airing" icon={<Flame size={17} />}>
+        <aside className="min-w-0 space-y-6 modern:contents modern:space-y-0">
+          <Panel title="Top airing" className="modern:lg:order-1 modern:lg:col-span-2" icon={<Flame size={17} />}>
             {!data ? <ListSkeleton n={6} /> : airing.length ? (
-              <ExpandList items={airing} start={6} render={(a, k) => <ListItem key={(a.id || a.malId) + '-' + k} a={a} rank={k + 1} />} />
+              <ExpandList items={airing} start={modern ? 5 : 6} render={(a, k) => <ListItem key={(a.id || a.malId) + '-' + k} a={a} rank={k + 1} />} />
             ) : <p className="py-4 text-center text-sm text-zinc-500">Nothing airing right now.</p>}
           </Panel>
           <Schedule />
-          <Panel title="Upcoming" icon={<Sparkles size={17} />}
+          <Panel title="Upcoming" className="modern:lg:order-5 modern:lg:col-span-3" icon={<Sparkles size={17} />}
             action={<Link href="/news/" className="text-xs font-medium text-zinc-500 hover:text-white">View all</Link>}>
             {!soon ? <ListSkeleton n={5} /> : soon.length ? (
               <ExpandList items={soon} start={5} render={(a, k) => (

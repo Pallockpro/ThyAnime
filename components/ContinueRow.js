@@ -20,19 +20,19 @@ function ContinueCard({ h, i }) {
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
       transition={{ delay: Math.min(i, 6) * 0.03, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      className="w-[272px] shrink-0 snap-start sm:w-[300px]">
+      className="w-[272px] shrink-0 snap-start sm:w-[300px] modern:sm:w-[340px]">
       <Link href={watchHref(h.id, h.ep, h.lang, h.mal)}
-        className="group relative flex h-[104px] overflow-hidden rounded-lg ring-1 ring-white/[.07] transition hover:ring-blossom-500/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blossom-500">
+        className="group relative flex h-[104px] overflow-hidden rounded-lg modern:h-[116px] modern:rounded-xl ring-1 ring-white/[.07] transition hover:ring-blossom-500/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blossom-500">
         {/* blurred cover as the card background */}
         {h.cover ? <img src={h.cover} alt="" aria-hidden="true" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full scale-150 object-cover opacity-30 blur-2xl" /> : null}
         <span className="absolute inset-0 bg-panel/70" />
-        <span className="relative h-full w-[70px] shrink-0 overflow-hidden">
+        <span className="relative h-full w-[70px] modern:w-[78px] shrink-0 overflow-hidden">
           {h.cover ? (
             <img src={h.cover} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
           ) : <span className="flex h-full w-full items-center justify-center bg-plum text-2xl font-bold text-blossom-400">{h.title?.[0]}</span>}
         </span>
         <span className="relative flex min-w-0 flex-1 flex-col justify-between p-3">
-          <span className="line-clamp-2 text-[13px] font-semibold leading-snug text-zinc-100 transition-colors group-hover:text-blossom-400">{h.title}</span>
+          <span className="line-clamp-2 text-[13px] modern:text-sm font-semibold leading-snug text-zinc-100 transition-colors group-hover:text-blossom-400">{h.title}</span>
           <span className="flex items-end justify-between gap-2">
             <span className="min-w-0">
               <span className="flex items-center gap-1.5 text-xs font-semibold text-zinc-200">
@@ -41,8 +41,8 @@ function ContinueCard({ h, i }) {
               </span>
               <span className="mt-0.5 block text-[11px] text-zinc-500">{ago(h.at)}</span>
             </span>
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-inset ring-white/10 transition group-hover:bg-blossom-500 group-hover:text-on-accent group-hover:ring-blossom-500">
-              <Play size={13} className="ml-0.5 fill-current" />
+            <span className="flex h-8 w-8 modern:h-9 modern:w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-inset ring-white/10 transition group-hover:bg-blossom-500 group-hover:text-on-accent group-hover:ring-blossom-500">
+              <Play size={13} className="modern:h-4 modern:w-4 ml-0.5 fill-current" />
             </span>
           </span>
         </span>
@@ -78,7 +78,7 @@ export default function ContinueRow({ items }) {
   }, [measure, items])
   if (!items || !items.length) return null
   const scroll = (d) => ref.current && ref.current.scrollBy({ left: d * ref.current.clientWidth * 0.85, behavior: 'smooth' })
-  const arrow = 'flex h-8 w-8 items-center justify-center rounded-md border border-white/[.07] bg-white/[.04] text-zinc-300 transition hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-30'
+  const arrow = 'flex h-8 w-8 modern:h-10 modern:w-10 modern:rounded-full items-center justify-center rounded-md border border-white/[.07] bg-white/[.04] text-zinc-300 transition hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-30'
   return (
     <section>
       <div className="mb-3 flex items-center justify-between gap-3">

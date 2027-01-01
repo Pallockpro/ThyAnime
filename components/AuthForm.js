@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { Eye, EyeOff, Users } from 'lucide-react'
 import { useAuth } from './AuthProvider'
-import Logo from './Logo'
+import Logo, { Wordmark } from './Logo'
 import { MAX_PROFILES, NAME_MAX, cleanUsername, validUsername } from '../lib/profiles'
 
 function GoogleG() {
@@ -19,7 +19,7 @@ function GoogleG() {
   )
 }
 
-const input = 'glass w-full rounded-xl px-4 py-3 text-sm outline-none transition placeholder:text-zinc-500 focus:ring-1 focus:ring-blossom-500'
+const input = 'glass w-full modern:max-md:text-base rounded-xl px-4 py-3 text-sm outline-none transition placeholder:text-zinc-500 focus:ring-1 focus:ring-blossom-500'
 
 /** Shared by /login and /signup. mode = 'login' | 'signup' */
 export default function AuthForm({ mode }) {
@@ -58,12 +58,14 @@ export default function AuthForm({ mode }) {
     if (r.warning) setNote(r.warning)
   }
 
-  const tab = (on) => 'flex-1 rounded-md px-4 py-2 text-center text-sm font-semibold transition ' + (on ? 'bg-blossom-500 text-on-accent' : 'text-zinc-400 hover:text-white')
+  const tab = (on) => 'flex-1 rounded-md px-4 py-2 modern:py-2.5 modern:max-sm:px-1 text-center text-sm font-semibold transition ' + (on ? 'bg-blossom-500 text-on-accent' : 'text-zinc-400 hover:text-white')
 
   return (
     <div className="mx-auto flex min-h-[80vh] max-w-md flex-col justify-center px-4 pb-16 pt-10">
-      <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="glass rounded-3xl p-6 sm:p-8">
-        <p className="mb-5 flex items-center justify-center gap-2 text-lg font-extrabold tracking-tight"><Logo size={26} /><span className="text-grad">ThyAnime</span></p>
+      <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="auth-panel glass rounded-3xl p-6 sm:p-8 modern:max-sm:p-4">
+        <p className="mb-5 flex items-center justify-center gap-2 modern:hidden text-lg font-extrabold tracking-tight"><Logo size={26} /><span className="text-grad">ThyAnime</span></p>
+
+        <Wordmark className="mb-6 hidden justify-center modern:flex" />
 
         <div className="mb-6 flex rounded-lg border border-white/[.07] bg-white/[.03] p-0.5">
           <Link href="/login/" className={tab(!signup)}>Sign in</Link>
@@ -106,7 +108,7 @@ export default function AuthForm({ mode }) {
           {error ? <p className="text-sm text-amber-300/90">{error}</p> : null}
           {note ? <p className="text-sm text-amber-300/90">{note}</p> : null}
 
-          <button type="submit" disabled={busy} className="w-full rounded-lg bg-blossom-500 px-5 py-3 text-sm font-semibold text-on-accent transition hover:bg-blossom-400 disabled:opacity-60">
+          <button type="submit" disabled={busy} className="w-full rounded-lg modern:rounded-full modern:min-h-12 bg-blossom-500 px-5 py-3 text-sm font-semibold text-on-accent transition hover:bg-blossom-400 disabled:opacity-60">
             {busy ? (signup ? 'Creating…' : 'Signing in…') : signup ? 'Create family account' : 'Sign in to family'}
           </button>
         </form>
