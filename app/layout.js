@@ -1,5 +1,5 @@
 import './globals.css'
-import { Inter } from 'next/font/google'
+import { Inter, Barlow_Condensed } from 'next/font/google'
 import AuthProvider from '../components/AuthProvider'
 import AppShell from '../components/AppShell'
 import MonetagAds from '../components/MonetagAds'
@@ -7,6 +7,8 @@ import { DEFAULTS, THEME_BOOT } from '../lib/theme'
 import { favicon } from '../lib/logo-data'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans', display: 'swap' })
+
+const display = Barlow_Condensed({ subsets: ['latin'], weight: '700', variable: '--font-display', display: 'swap' })
 
 export const metadata = {
   title: 'ThyAnime — watch anime online',
@@ -20,7 +22,7 @@ export const viewport = { themeColor: '#0d0e11' }
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" data-ui={DEFAULTS.ui} data-theme={DEFAULTS.theme} data-mode="dark" className={inter.variable} suppressHydrationWarning>
+    <html lang="en" data-ui={DEFAULTS.ui} data-theme={DEFAULTS.theme} data-mode="dark" className={inter.variable + ' ' + display.variable} suppressHydrationWarning>
       <body className="min-h-screen bg-ink text-zinc-100 antialiased">
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
         <MonetagAds />

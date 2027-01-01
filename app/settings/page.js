@@ -25,32 +25,53 @@ const GoogleG = () => (
 
 function Section({ icon: Icon, title, hint, children }) {
   return (
-    <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="glass rounded-2xl p-5 sm:p-6 modern:bg-panel modern:backdrop-blur-none modern:max-sm:p-4">
-      <h2 className="flex items-center gap-2 text-lg font-semibold modern:tracking-tight"><Icon size={18} className="text-blossom-400" /> {title}</h2>
-      {hint ? <p className="mt-1 text-sm text-zinc-400">{hint}</p> : null}
-      <div className="mt-4">{children}</div>
+    <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="preference-section glass rounded-2xl p-5 sm:p-6">
+      <div>
+        <h2 className="flex items-center gap-2 text-lg font-semibold modern:tracking-tight"><Icon size={18} className="text-blossom-400" /> {title}</h2>
+        {hint ? <p className="mt-1 text-sm text-zinc-400">{hint}</p> : null}
+      </div>
+      <div className="mt-4 min-w-0 modern:lg:mt-0">{children}</div>
     </motion.section>
   )
 }
 
 function LayoutPreview({ classic }) {
+  if (!classic) return (
+    <svg viewBox="0 0 240 88" className="w-full rounded-md bg-ink ring-1 ring-white/10" aria-hidden="true">
+      <rect x="6" y="5" width="27" height="5" rx="1" fill="currentColor" />
+      <rect x="84" y="5" width="72" height="5" rx="1" className="fill-white/20" />
+      <rect x="18" y="16" width="148" height="46" rx="2" className="fill-zinc-500" />
+      <path className="fill-zinc-600" d="M18 56 92 25 106 36 140 22 166 38V62H18Z" />
+      <path fill="white" d="M26 37h48v6H26zm0 11h21v7H26z" />
+      {Array.from({ length: 5 }, (_, i) => (
+        <g key={i} className="fill-zinc-300">
+          <rect x="5" y={16 + i * 13} width="7" height="7" rx="1" />
+          <rect x="172" y={16 + i * 9.6} width="16" height="8" rx="1" />
+          <rect x="192" y={18 + i * 9.6} width={i % 2 ? 27 : 40} height="3" rx="1" />
+        </g>
+      ))}
+      {Array.from({ length: 7 }, (_, i) => (
+        <rect key={i} x={18 + i * 31.5} y="68" width="28" height="32" rx="1" className="fill-white/15" />
+      ))}
+    </svg>
+  )
   return (
     <svg viewBox="0 0 240 88" className="w-full rounded-md bg-ink ring-1 ring-white/10" aria-hidden="true">
       <rect x="10" y="6" width="28" height="4" rx="2" fill="currentColor" />
       <rect x="194" y="5" width="36" height="6" rx="3" className="fill-white/20" />
-      <svg x={classic ? 10 : 0} y="16" width={classic ? 220 : 240} height={classic ? 35 : 42} overflow="hidden">
+      <svg x="10" y="16" width="220" height="35" overflow="hidden">
         <rect width="100%" height="100%" className="fill-white/10" />
         <circle cx="158" cy="20" r="13" fill="currentColor" opacity=".8" />
         <path className="fill-zinc-500" d="M92 42 136 15 166 32 210 7 240 33V42Z" />
         <path className="fill-zinc-600" d="M132 42 169 20 183 26 228 6 240 12V42Z" />
-        {classic && <rect x="190" y="6" width="16" height="23" rx="2" className="fill-zinc-200" />}
+        <rect x="190" y="6" width="16" height="23" rx="2" className="fill-zinc-200" />
         <rect x="12" y="10" width="56" height="5" rx="2" className="fill-zinc-100" />
         <rect x="12" y="20" width="26" height="8" rx="2" fill="currentColor" />
       </svg>
-      {Array.from({ length: classic ? 5 : 7 }, (_, i) => (
-        <rect key={i} x={10 + i * 32} y={classic ? 62 : 66} width="28" height="32" rx="3" className="fill-white/15" />
+      {Array.from({ length: 5 }, (_, i) => (
+        <rect key={i} x={10 + i * 32} y="62" width="28" height="32" rx="3" className="fill-white/15" />
       ))}
-      {classic && <rect x="170" y="57" width="60" height="36" rx="3" className="fill-white/10" />}
+      <rect x="170" y="57" width="60" height="36" rx="3" className="fill-white/10" />
     </svg>
   )
 }
@@ -141,16 +162,16 @@ export default function SettingsPage() {
   const options = [{ key: '', name: 'Automatic', note: 'Use the first server that works for each anime.' }, ...SERVERS.map((s) => ({ key: s.key, name: s.name, note: s.own ? 'Your own Yozora server' : 'Third-party player', down: up[s.key] === false }))]
 
   return (
-    <div className="mx-auto max-w-3xl px-4 pb-10 pt-6 sm:px-6 modern:max-w-4xl modern:sm:pt-10">
+    <div className="mx-auto max-w-3xl px-4 pb-10 pt-6 sm:px-6 modern:max-w-6xl modern:px-[var(--gutter)] modern:sm:pt-10">
       <div className="mb-6 flex items-end justify-between gap-3">
-        <h1 className="text-3xl font-extrabold"><span className="text-grad modern:text-white">Settings</span></h1>
+        <h1 className="page-heading text-3xl font-extrabold"><span className="text-grad modern:text-white">Settings</span></h1>
         <span role="status" className={'flex items-center gap-1.5 text-sm transition-opacity ' + (status ? 'opacity-100' : 'opacity-0') + (status === 'failed' ? ' text-amber-300' : ' text-emerald-300')}>
           <Check size={15} />
           {status === 'synced' ? 'Saved to your account' : status === 'failed' ? 'Saved here, but account sync failed' : status ? 'Saved on this device' : ''}
         </span>
       </div>
 
-      <div className="space-y-5">
+      <div className="space-y-5 modern:space-y-0">
         <Appearance onSave={() => setStatus('device')} />
 
         <Section icon={User} title="Account" hint={user ? (isFamily ? 'You’re signed in to a family account. Each profile has its own history and settings.' : 'Your settings and history are saved to this account.') : 'Sign in to keep your settings on every device — or make a family account with up to 5 profiles.'}>

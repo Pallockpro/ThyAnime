@@ -23,7 +23,7 @@ export default function UserMenu() {
 
   return (
     <div ref={box} className="relative flex shrink-0 items-center gap-2">
-      <Link href="/settings/" aria-label="Settings" title="Settings" className="nav-action hidden h-9 w-9 items-center justify-center rounded-lg border border-white/[.07] bg-white/[.04] text-zinc-300 transition hover:bg-white/10 hover:text-white sm:flex">
+      <Link href="/settings/" aria-label="Settings" title="Settings" className="nav-action hidden h-9 w-9 items-center justify-center rounded-lg border border-white/[.07] bg-white/[.04] text-zinc-300 transition hover:bg-white/10 hover:text-white sm:flex modern:flex">
         <Settings size={16} />
       </Link>
 
@@ -34,7 +34,7 @@ export default function UserMenu() {
           <Avatar avatar={me.avatar} photo={me.photo} name={me.name} size={36} />
         </button>
       ) : (
-        <Link href="/login/" aria-label="Sign in" className="flex h-9 modern:h-[42px] modern:whitespace-nowrap modern:rounded-full modern:max-sm:w-10 modern:justify-center modern:px-0 modern:sm:ml-1 modern:sm:px-5 items-center gap-2 rounded-lg bg-blossom-500 px-3.5 text-sm font-semibold text-on-accent transition hover:bg-blossom-600">
+        <Link href="/login/" aria-label="Sign in" className="flex h-9 modern:h-10 modern:whitespace-nowrap modern:rounded-md modern:max-sm:w-10 modern:justify-center modern:px-0 modern:sm:ml-1 modern:sm:px-4 items-center gap-2 rounded-lg bg-blossom-500 px-3.5 text-sm font-semibold text-on-accent transition hover:bg-blossom-600">
           <LogIn size={16} className="modern:h-[18px] modern:w-[18px]" /><span className="hidden sm:inline">Sign in</span>
         </Link>
       )}

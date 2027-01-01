@@ -214,7 +214,7 @@ function WatchInner() {
   const aniId = id || (a && a.id) || 0
   const go = (n, l) => router.push(watchHref(aniId, n, l || lang, mal))
   const pick = (k) => { setSessionServer(k); setSess(k); if (sp.get('srv')) router.replace(watchHref(aniId, ep, lang, mal)) }
-  const pill = 'flex items-center gap-1 modern:h-11 modern:rounded-full modern:px-4 rounded-lg border border-white/[.07] bg-white/[.04] px-3 py-2 text-sm font-medium transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-30'
+  const pill = 'flex items-center gap-1 modern:h-11 modern:rounded-md modern:px-4 rounded-lg border border-white/[.07] bg-white/[.04] px-3 py-2 text-sm font-medium transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-30'
   const fq = filter.trim().toLowerCase()
   const match = (x) => String(x.number) === fq || String(x.number).startsWith(fq) || (x.title || '').toLowerCase().includes(fq)
   const shownEps = fq ? eps.filter(match) : eps
@@ -229,10 +229,10 @@ function WatchInner() {
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <Link href={a ? animeHref(a) : '/'} className="flex min-w-0 items-center gap-2 text-sm text-zinc-400 transition hover:text-white"><ArrowLeft size={15} className="shrink-0" /> <span className="truncate">{a ? a.title : 'Back'}</span></Link>
       </div>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px] modern:gap-6 modern:lg:grid-cols-[minmax(0,1fr)_minmax(320px,28%)]">
-        <div>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px] modern:gap-6 modern:lg:grid-cols-[minmax(0,1fr)_minmax(300px,26%)]">
+        <div className="watch-column modern:flex modern:min-w-0 modern:flex-col">
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}
-            className="on-media relative aspect-video w-full overflow-hidden rounded-xl bg-black ring-1 ring-white/[.06]">
+            className="on-media relative aspect-video w-full overflow-hidden rounded-xl modern:rounded-md modern:order-[-2] bg-black ring-1 ring-white/[.06]">
             {gate ? (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-6 text-center">
                 {a && (a.banner || a.cover) ? <img src={a.banner || a.cover} alt="" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-20 blur-md" /> : null}
@@ -265,7 +265,7 @@ function WatchInner() {
           </motion.div>
 
           {avail.length > 0 && !gate ? (
-            <div className="panel mt-3 flex flex-wrap items-center gap-2 rounded-xl p-3 text-sm modern:mt-4 modern:sm:p-4">
+            <div className="server-list panel mt-3 flex flex-wrap items-center gap-2 rounded-xl p-3 text-sm">
               <span className="mr-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-500"><Server size={14} /> Server</span>
               {avail.map((s) => {
                 const down = !isUp(s)
@@ -273,7 +273,7 @@ function WatchInner() {
                 return (
                   <button key={s.key} aria-disabled={down} aria-pressed={on} onClick={() => { if (!down) pick(s.key) }}
                     title={down ? s.name + ' is down right now — try another server.' : undefined}
-                    className={'flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition modern:min-h-10 modern:rounded-full modern:px-4 modern:text-sm ' + (down ? 'cursor-not-allowed bg-red-500/15 text-red-300 ring-1 ring-red-500/60' : on ? 'bg-blossom-500 text-on-accent' : 'border border-white/[.07] bg-white/[.03] text-zinc-300 hover:bg-white/10')}>
+                    className={'flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition modern:min-h-10 modern:px-3 ' + (down ? 'cursor-not-allowed bg-red-500/15 text-red-300 ring-1 ring-red-500/60' : on ? 'bg-blossom-500 text-on-accent' : 'border border-white/[.07] bg-white/[.03] text-zinc-300 hover:bg-white/10')}>
                     {down ? <AlertTriangle size={14} className="shrink-0" /> : null}
                     {s.name}{down ? ' · server down' : ''}
                   </button>
@@ -288,7 +288,7 @@ function WatchInner() {
             </div>
           ) : null}
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 modern:-order-1">
             <div className="min-w-0">
               <h1 className="truncate text-lg font-bold sm:text-xl modern:sm:text-2xl">{single ? (a ? a.title : 'Loading…') : <><span className="text-blossom-400">EP {ep}</span>{e && e.title && e.title !== 'Episode ' + ep ? ' · ' + e.title : a ? ' · ' + a.title : ''}</>}</h1>
               <p className="truncate text-sm text-zinc-500">{single ? singleLabel(a) : a ? a.title : ''}</p>
@@ -329,7 +329,7 @@ function WatchInner() {
               <span className="min-w-0 flex-1">
                 <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Now watching</span>
                 <span className="mt-0.5 block truncate text-base font-bold text-zinc-100 transition-colors group-hover:text-blossom-400">{a.title}</span>
-                <span className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-zinc-300">
+                <span className="series-meta mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-zinc-300">
                   {[a.format ? a.format.replace('_', ' ') : null, a.year, total ? (a.episodes > total ? total + ' of ' + a.episodes + ' eps out' : total + ' eps') : null, STATUS_LABEL[a.status]].filter(Boolean).map((x) => (
                     <span key={x} className="rounded border border-white/[.08] bg-white/[.04] px-1.5 py-0.5">{x}</span>
                   ))}
@@ -360,7 +360,7 @@ function WatchInner() {
             ) : <div className="shimmer aspect-[2/3] w-full" />}
             {seasons && a ? <SeasonPicker a={a} list={seasons} lang={lang} className="border-t border-white/[.06]" /> : null}
           </aside>
-        ) : <aside className="panel flex max-h-[78vh] flex-col overflow-hidden rounded-xl">
+        ) : <aside className="episode-select panel flex max-h-[78vh] flex-col overflow-hidden rounded-xl">
           {seasons && a ? <SeasonPicker a={a} list={seasons} lang={lang} className="shrink-0 border-b border-white/[.06]" /> : null}
           <div className="flex items-center gap-2 border-b border-white/[.06] p-2.5">
             <span className="shrink-0 rounded-md bg-white/[.06] px-2 py-1.5 text-xs font-bold tabular-nums text-zinc-300">{total ? 'EP 1–' + total : 'Episodes'}</span>

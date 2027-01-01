@@ -17,8 +17,8 @@ export default function Logo({ size = 28, className = '', title }) {
 export function Wordmark({ size = 30, className = '' }) {
   return (
     <span className={'flex items-center gap-2 ' + className}>
-      <Logo size={size} className="modern:h-9 modern:w-9 modern:max-[360px]:h-7 modern:max-[360px]:w-7" />
-      <span className="text-[1.2rem] font-extrabold tracking-tight modern:text-[1.375rem] modern:tracking-[-.055em] modern:max-[360px]:text-lg">Thy<span className="text-blossom-400">Anime</span></span>
+      <Logo size={size} className="modern:h-9 modern:w-9 modern:max-sm:h-7 modern:max-sm:w-7" />
+      <span className="text-[1.2rem] font-extrabold tracking-tight brand-name">Thy<span className="text-blossom-400">Anime</span></span>
     </span>
   )
 }

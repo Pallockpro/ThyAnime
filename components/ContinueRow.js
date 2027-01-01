@@ -22,9 +22,9 @@ function ContinueCard({ h, i }) {
       transition={{ delay: Math.min(i, 6) * 0.03, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       className="w-[272px] shrink-0 snap-start sm:w-[300px] modern:sm:w-[340px]">
       <Link href={watchHref(h.id, h.ep, h.lang, h.mal)}
-        className="group relative flex h-[104px] overflow-hidden rounded-lg modern:h-[116px] modern:rounded-xl ring-1 ring-white/[.07] transition hover:ring-blossom-500/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blossom-500">
+        className="group relative flex h-[104px] overflow-hidden rounded-lg modern:h-[108px] modern:rounded-md modern:bg-panel ring-1 ring-white/[.07] transition hover:ring-blossom-500/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blossom-500">
         {/* blurred cover as the card background */}
-        {h.cover ? <img src={h.cover} alt="" aria-hidden="true" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full scale-150 object-cover opacity-30 blur-2xl" /> : null}
+        {h.cover ? <img src={h.cover} alt="" aria-hidden="true" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full scale-150 object-cover opacity-30 blur-2xl modern:hidden" /> : null}
         <span className="absolute inset-0 bg-panel/70" />
         <span className="relative h-full w-[70px] modern:w-[78px] shrink-0 overflow-hidden">
           {h.cover ? (
@@ -78,7 +78,7 @@ export default function ContinueRow({ items }) {
   }, [measure, items])
   if (!items || !items.length) return null
   const scroll = (d) => ref.current && ref.current.scrollBy({ left: d * ref.current.clientWidth * 0.85, behavior: 'smooth' })
-  const arrow = 'flex h-8 w-8 modern:h-10 modern:w-10 modern:rounded-full items-center justify-center rounded-md border border-white/[.07] bg-white/[.04] text-zinc-300 transition hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-30'
+  const arrow = 'flex h-8 w-8 modern:h-10 modern:w-10 modern:rounded-md modern:bg-transparent modern:border-none items-center justify-center rounded-md border border-white/[.07] bg-white/[.04] text-zinc-300 transition hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-30'
   return (
     <section>
       <div className="mb-3 flex items-center justify-between gap-3">

@@ -108,7 +108,7 @@ export default function AuthForm({ mode }) {
           {error ? <p className="text-sm text-amber-300/90">{error}</p> : null}
           {note ? <p className="text-sm text-amber-300/90">{note}</p> : null}
 
-          <button type="submit" disabled={busy} className="w-full rounded-lg modern:rounded-full modern:min-h-12 bg-blossom-500 px-5 py-3 text-sm font-semibold text-on-accent transition hover:bg-blossom-400 disabled:opacity-60">
+          <button type="submit" disabled={busy} className="w-full rounded-lg modern:rounded-md modern:min-h-12 bg-blossom-500 px-5 py-3 text-sm font-semibold text-on-accent transition hover:bg-blossom-400 disabled:opacity-60">
             {busy ? (signup ? 'Creating…' : 'Signing in…') : signup ? 'Create family account' : 'Sign in to family'}
           </button>
         </form>

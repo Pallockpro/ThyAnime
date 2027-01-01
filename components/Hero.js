@@ -1,8 +1,8 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { ChevronLeft, ChevronRight, Clock, Info, Play, Star } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Clock, Info, Pause, Play, Star } from 'lucide-react'
 import Logo from './Logo'
 import { animeHref, watchHref, getLang, fmtScore, STATUS_LABEL } from '../lib/api'
 
@@ -14,113 +14,151 @@ function Meta({ children }) {
 }
 
 function Artwork({ banner, cover }) {
-  const [failed, setFailed] = useState(null)
-  if (banner && !failed) {
-    return <img src={banner} onError={() => setFailed(banner)} referrerPolicy="no-referrer" className="h-full w-full object-cover object-[center_35%]" alt="" />
+  const [failed, setFailed] = useState([])
+  const fail = (e) => {
+    const url = e.currentTarget.currentSrc || e.currentTarget.src
+    setFailed(urls => [...urls, url])
   }
-  if (!cover || failed === cover) return <Logo className="absolute right-[10%] top-0 h-full w-2/3 opacity-15 sm:w-1/3" />
+  if (banner && !failed.includes(banner)) {
+    return (
+      <picture>
+        {cover && !failed.includes(cover) && <source media="(max-width: 639px)" srcSet={cover} />}
+        <img src={banner} onError={fail} referrerPolicy="no-referrer" className="h-full w-full object-cover object-[center_35%]" alt="" />
+      </picture>
+    )
+  }
+  if (!cover || failed.includes(cover)) return <Logo className="absolute right-[10%] top-0 h-full w-2/3 opacity-15 sm:w-1/3" />
   return (
     <>
       <img src={cover} referrerPolicy="no-referrer" className="h-full w-full object-cover opacity-60 blur-xl" alt="" />
-      <img src={cover} onError={() => setFailed(cover)} referrerPolicy="no-referrer" className="absolute right-0 top-0 h-full w-full object-cover object-top sm:w-[48%] sm:object-[center_30%] sm:[mask-image:linear-gradient(90deg,transparent,black_28%)]" alt="" />
+      <img src={cover} onError={fail} referrerPolicy="no-referrer" className="absolute right-0 top-0 h-full w-full object-cover object-top sm:w-[48%] sm:object-[center_30%] sm:[mask-image:linear-gradient(90deg,transparent,black_28%)]" alt="" />
     </>
   )
 }
 
-function Spotlight({ items, index, select, go, reduced }) {
+function Featured({ items, history }) {
+  const [index, select] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const [hover, setHover] = useState(false)
+  const [focus, setFocus] = useState(false)
+  const touch = useRef(null)
+  const reduced = useReducedMotion()
+  const n = items.length
+  const go = (step) => select((i) => (i + step + n) % n)
+
+  useEffect(() => {
+    if (reduced || paused || hover || focus || n < 2) return
+    const timer = setTimeout(() => select((index + 1) % n), DELAY)
+    return () => clearTimeout(timer)
+  }, [index, n, paused, hover, focus, reduced])
+
+  if (!n) return null
   const a = items[index]
   const key = a.id || a.malId || a.title
-  const num = (n) => String(n).padStart(2, '0')
-  const meta = [a.format?.replace('_', ' '), a.year, a.duration && a.duration + ' min', STATUS_LABEL[a.status]].filter(Boolean)
-  const arrow = 'on-media flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white transition hover:bg-black/75'
-  const action = 'flex h-12 items-center justify-center gap-2.5 rounded-full px-5 text-sm font-semibold transition sm:px-7 sm:text-[15px]'
+  const last = history.find((h) => (a.id && h.id === a.id) || (a.malId && h.mal === a.malId))
+  const meta = [a.year, a.format?.replace('_', ' '), a.episodes > 1 ? a.episodes + ' episodes' : a.duration && a.duration + ' min', STATUS_LABEL[a.status]].filter(Boolean)
+  const arrows = (
+    <>
+      <button aria-label="Previous" onClick={() => go(-1)}><ChevronLeft /></button>
+      <button aria-label="Next" onClick={() => go(1)}><ChevronRight /></button>
+    </>
+  )
+  const swipe = (e) => {
+    if (!touch.current) return
+    const dx = e.changedTouches[0].clientX - touch.current.x
+    const dy = e.changedTouches[0].clientY - touch.current.y
+    if (Math.abs(dx) > Math.max(45, Math.abs(dy))) go(dx < 0 ? 1 : -1)
+    touch.current = null
+  }
 
   return (
-    <>
-      <AnimatePresence initial={false}>
-        <motion.div key={key} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : .55 }}>
-          <Artwork banner={a.banner} cover={a.cover} />
-        </motion.div>
-      </AnimatePresence>
-      <div className="spotlight-shade absolute inset-0" />
-      <div className="spotlight-copy absolute inset-x-0 bottom-0 px-[var(--gutter)] pb-[4.75rem] sm:top-1/2 sm:bottom-auto sm:-translate-y-1/2 sm:pb-0">
-        <div className="mb-3 flex items-center gap-2.5 text-xs font-bold uppercase tracking-[.18em] text-blossom-400 sm:mb-4">
-          <svg width="19" height="16" viewBox="0 0 19 16" fill="currentColor" aria-hidden="true">
-            <path d="M6 0h5L5 16H0zm8 0h5l-6 16H8z" />
-          </svg>
-          Spotlight
-          <span className="ml-1 text-xs font-medium tabular-nums tracking-wider text-zinc-300">{num(index + 1)} / {num(items.length)}</span>
-        </div>
-        <motion.div key={key} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduced ? 0 : .35 }}>
-          <h1 className="line-clamp-2 max-w-[16ch] break-words text-[clamp(2.15rem,5vw,4rem)] font-extrabold leading-[1.05] text-white sm:w-[62%]" title={a.title}>{a.title}</h1>
-          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-medium text-zinc-200 sm:text-sm">
-            {a.score ? <span className="flex items-center gap-1.5 font-bold text-white"><Star size={16} className="fill-amber-400 text-amber-400" />{fmtScore(a.score)}</span> : null}
-            {meta.map((value, i) => <span key={i} className="flex items-center gap-3">{i || a.score ? <span className="h-1 w-1 rounded-full bg-white/50" /> : null}{value}</span>)}
+    <section className={'spotlight' + (n > 1 ? ' has-lineup' : '')} aria-label="Featured anime" aria-roledescription="carousel"
+      onPointerEnter={e => setHover(e.pointerType === 'mouse')} onPointerLeave={() => setHover(false)}
+      onFocus={e => setFocus(e.target.matches(':focus-visible'))} onBlur={() => setFocus(false)}>
+      <div className="feature-art on-media relative isolate min-w-0 overflow-hidden rounded-lg bg-[#101114]"
+        onTouchStart={e => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY } }} onTouchEnd={swipe}>
+        <AnimatePresence initial={false}>
+          <motion.div key={key} className="absolute inset-0 -z-20" initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : .38 }}>
+            <Artwork banner={a.banner} cover={a.cover} />
+          </motion.div>
+        </AnimatePresence>
+        <div className="feature-copy">
+          <h1 className={'line-clamp-2 break-words ' + ((a.title?.length || 0) > 25 ? 'long-title' : '')} title={a.title}>{a.title}</h1>
+          <div className="feature-meta mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-semibold sm:text-sm">
+            {a.score ? <span className="flex items-center gap-1"><Star size={15} className="fill-current" />{fmtScore(a.score)}</span> : null}
+            {meta.map((value, i) => <span key={i} className="flex items-center gap-2.5">{i || a.score ? <span className="h-[3px] w-[3px] rounded-full bg-white/70" /> : null}{value}</span>)}
           </div>
-          {a.genres?.length ? (
-            <p className="mt-2 line-clamp-1 text-sm font-medium text-zinc-300">{a.genres.slice(0, 3).join('  ·  ')}</p>
-          ) : null}
-          {a.description ? <p className="mt-4 hidden w-[52%] max-w-[35rem] text-[15px] leading-relaxed text-zinc-300 sm:line-clamp-2">{a.description}</p> : null}
-          <div className="mt-6 flex gap-3 sm:mt-7">
-            {a.id || a.malId ? (
-              <Link href={watchHref(a.id, 1, getLang(), a.malId)} className={action + ' bg-blossom-500 text-on-accent hover:bg-blossom-600'}>
-                <Play size={18} className="fill-current" /> Watch now
+          {a.description && <p className="mt-3 hidden max-w-[56ch] text-sm leading-relaxed text-zinc-200 sm:line-clamp-2">{a.description}</p>}
+          <div className="mt-5 flex items-center gap-2.5 text-sm font-bold sm:mt-6">
+            {(a.id || a.malId) && a.status !== 'NOT_YET_RELEASED' ? (
+              <Link href={watchHref(a.id, last?.ep || 1, last?.lang || getLang(), a.malId)} className="feature-play">
+                <Play size={18} className="fill-current" />{last ? 'Resume' : 'Watch now'}
               </Link>
             ) : null}
-            <Link href={animeHref(a)} className={action + ' border border-white/20 bg-white/10 text-white backdrop-blur hover:bg-white/20'}>
-              <Info size={19} /> Details
+            <Link href={animeHref(a)} className="border border-white/40 bg-black/30 hover:bg-black/60">
+              <Info size={18} /> Details
             </Link>
           </div>
-        </motion.div>
-      </div>
-
-      {items.length > 1 && (
-        <div className="absolute bottom-4 left-[var(--gutter)] right-[var(--gutter)] flex items-center justify-between md:bottom-9 sm:left-auto sm:gap-3">
-          <button onClick={() => go(-1)} aria-label="Previous" className={arrow}><ChevronLeft size={22} /></button>
-          <div className="flex items-center xl:gap-2">
+        </div>
+        {n > 1 && (
+          <div className="feature-pager flex items-center">
+            <div className="flex items-center lg:hidden">{arrows}</div>
             {items.map((item, k) => (
-              <button key={k} onClick={() => select(k)} title={item.title} aria-label={'Slide ' + (k + 1) + ' — ' + item.title} aria-current={k === index}
-                className={'relative flex h-10 items-center justify-center px-1.5 xl:h-14 xl:w-10 xl:overflow-hidden xl:rounded-md xl:bg-plum xl:p-0 ' +
-                  (k === index ? 'xl:ring-2 xl:ring-blossom-500 xl:ring-offset-2 xl:ring-offset-ink' : 'xl:opacity-65 xl:transition xl:hover:opacity-100')}>
-                <span className={'h-1.5 rounded-full xl:hidden ' + (k === index ? 'w-6 bg-blossom-500' : 'w-1.5 bg-white/50')} />
-                <span className="hidden text-xs xl:block">{num(k + 1)}</span>
-                {item.cover ? <img src={item.cover} referrerPolicy="no-referrer" className="absolute inset-0 hidden h-full w-full object-cover xl:block" alt="" onError={(e) => { e.currentTarget.style.display = 'none' }} /> : null}
+              <button key={k} aria-label={'Slide ' + (k + 1) + ' — ' + item.title} aria-current={k === index}
+                onClick={() => select(k)} className="flex h-10 items-center px-0.5">
+                <span className={'h-[3px] w-5 ' + (k === index ? 'bg-white' : 'bg-white/45')} />
               </button>
             ))}
+            {!reduced && <button type="button" aria-label={paused ? 'Play slideshow' : 'Pause slideshow'} onClick={() => setPaused(!paused)}>
+              {paused ? <Play size={15} fill="currentColor" /> : <Pause size={15} fill="currentColor" />}
+            </button>}
           </div>
-          <button onClick={() => go(1)} aria-label="Next" className={arrow}><ChevronRight size={22} /></button>
+        )}
+      </div>
+      {n > 1 && (
+        <div className="feature-list hidden lg:grid">
+          <div className="mb-2 flex items-center justify-between pl-2">
+            <h2 className="sec-title">Featured</h2>
+            <div className="flex items-center">{arrows}</div>
+          </div>
+          {items.map((item, k) => (
+            <button key={item.id || item.malId || item.title} aria-current={k === index} onClick={() => select(k)} className="feature-choice" title={item.title}>
+              <span className="relative aspect-video w-[33%] shrink-0 overflow-hidden rounded bg-plum">
+                <Artwork banner={item.banner} cover={item.cover} />
+                {k === index && <span className="on-media absolute inset-0 flex items-center justify-center bg-black/40"><Play size={20} fill="currentColor" /></span>}
+              </span>
+              <span className="min-w-0">
+                <span className="line-clamp-2 break-words font-semibold leading-snug">{item.title}</span>
+                <span className="mt-1 block truncate text-xs text-zinc-500">{[item.format?.replace('_', ' '), item.year, item.duration && item.duration + ' min'].filter(Boolean).join(' · ')}</span>
+              </span>
+            </button>
+          ))}
         </div>
       )}
-    </>
+    </section>
   )
 }
 
-export default function Hero({ items, modern }) {
+export default function Hero({ items, modern, history = [] }) {
+  return modern ? <Featured items={items} history={history} /> : <ClassicHero items={items} />
+}
+
+function ClassicHero({ items }) {
   const [i, setI] = useState(0)
   const [paused, setPaused] = useState(false)
-  const [focus, setFocus] = useState(false)
   const reduced = useReducedMotion()
   const n = items.length
   useEffect(() => {
-    if (paused || focus || reduced || n < 2) return
+    if (paused || reduced || n < 2) return
     const t = setTimeout(() => setI((x) => (x + 1) % n), DELAY)
     return () => clearTimeout(t)
-  }, [i, paused, focus, reduced, n])
+  }, [i, paused, reduced, n])
   if (!n) return null
   const a = items[i]
   const img = a.banner || a.cover
   const key = String(a.id || a.malId)
   const go = (d) => setI((x) => (x + d + n) % n)
-  if (modern) return (
-    <section aria-roledescription="carousel" aria-label="Spotlight"
-      className="spotlight relative overflow-hidden bg-ink"
-      onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
-      onFocus={() => setFocus(true)} onBlur={() => setFocus(false)}>
-      <Spotlight items={items} index={i} select={setI} go={go} reduced={reduced} />
-    </section>
-  )
-
   const navBtn = 'flex h-8 w-8 items-center justify-center rounded-md bg-black/40 text-zinc-200 ring-1 ring-inset ring-white/10 backdrop-blur transition hover:bg-black/60 hover:text-white'
   const genres = (a.genres || []).slice(0, 3)
 
