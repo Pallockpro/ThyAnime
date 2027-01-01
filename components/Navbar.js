@@ -3,17 +3,19 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
-import { History, Play, Clapperboard, Compass, House, Menu, Newspaper, Search, Settings, Shuffle, TrendingUp, X } from 'lucide-react'
+import { History, Play, CalendarDays, Clapperboard, Compass, House, Menu, Search, Settings, Shuffle, TrendingUp, X } from 'lucide-react'
 import { api, animeHref, getHistory, watchHref } from '../lib/api'
+import { useModern } from '../lib/useAppearance'
 import UserMenu from './UserMenu'
 import { Wordmark } from './Logo'
+import Online from './modern/Online'
 
 const LINKS = [
   ['Home', '/', House],
   ['Browse', '/search/', Compass],
   ['Trending', '/search/?sort=TRENDING_DESC', TrendingUp],
   ['Movies', '/search/?format=MOVIE', Clapperboard],
-  ['News', '/news/', Newspaper],
+  ['News', '/news/', CalendarDays],
 ]
 
 // Which nav link is highlighted. Trending/Movies/Browse all live on /search/, so the query string decides.
@@ -28,16 +30,18 @@ function activeLink(pathname, sp) {
   return 'Browse'
 }
 
-function NavLinks({ pathname, sp, vertical, rail, onPick }) {
+// `dock`: Modern's bar along the bottom edge on phones and tablets
+function NavLinks({ pathname, sp, vertical, dock, onPick }) {
   const current = activeLink(pathname, sp)
   return (
-    <nav aria-label="Main" className={rail ? 'site-rail hidden' : vertical ? 'flex flex-col gap-1' : 'hidden items-center gap-0.5 lg:flex'}>
+    <nav aria-label="Main" className={dock ? 'dock hidden' : vertical ? 'flex flex-col gap-1' : 'hidden items-center gap-0.5 lg:flex'}>
       {LINKS.map(([name, href, Icon]) => (
         <Link key={name} href={href} onClick={onPick} aria-current={current === name ? 'page' : undefined}
-          className={rail ? 'rail-link' : (vertical ? 'rounded-lg px-3 py-2.5 text-[15px] ' : 'nav-link rounded-md px-3 py-1.5 text-sm ') +
-            'font-medium transition-colors ' + (current === name ? 'bg-white/[.07] text-white modern:text-blossom-400' : 'text-zinc-400 hover:text-white')}>
-          {rail && <Icon size={22} strokeWidth={current === name ? 2.4 : 1.8} />}
-          {name}
+          className={dock ? 'dock-link' : (vertical ? 'rounded-lg px-3 py-2.5 text-[15px] ' : 'nav-link rounded-md px-3 py-1.5 text-sm ') +
+            'font-medium transition-colors ' + (current === name ? 'bg-white/[.07] text-white' : 'text-zinc-400 hover:text-white')}>
+          {dock && <Icon size={21} strokeWidth={current === name ? 2.4 : 1.8} />}
+          {name === 'News' ? <><span className="modern:hidden">News</span><span className="hidden modern:inline">Schedule</span></> : name}
+          {!vertical && current === name && <motion.i layoutId={dock ? 'dock-mark' : 'nav-mark'} className="nav-mark hidden" transition={{ type: 'spring', stiffness: 460, damping: 36 }} />}
         </Link>
       ))}
     </nav>
@@ -94,6 +98,7 @@ function RecentEpisodes() {
 export default function Navbar() {
   const router = useRouter()
   const pathname = usePathname()
+  const modern = useModern()
   const [scrolled, setScrolled] = useState(false)
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(false)      // mobile search bar
@@ -182,15 +187,15 @@ export default function Navbar() {
 
   return (
     <>
-      <Suspense fallback={<NavLinks rail pathname={pathname} />}>
-        <NavLinksWithParams rail pathname={pathname} />
+      <Suspense fallback={<NavLinks dock pathname={pathname} />}>
+        <NavLinksWithParams dock pathname={pathname} />
       </Suspense>
       <header style={{ top: 'var(--banner-h, 0px)' }}
-        className={'fixed inset-x-0 z-50 border-b modern:border-white/[.08] transition-colors duration-200 ' + (scrolled ? 'border-white/[.06] bg-ink/95 backdrop-blur-md modern:backdrop-filter-none modern:bg-ink' : 'border-transparent bg-ink')}>
+        className={'fixed inset-x-0 z-50 border-b transition-colors duration-200 ' + (scrolled ? 'border-white/[.06] bg-ink/95 backdrop-blur-md' : 'border-transparent bg-ink')}>
         <div className="mx-auto flex h-[var(--nav-h,3.5rem)] max-w-[1600px] items-center gap-3 px-3 sm:px-6 masthead">
           <button onClick={() => setDrawer(true)} aria-label="Open menu" className={iconBtn + ' lg:hidden modern:hidden'}><Menu size={18} /></button>
           <Link href="/" className="shrink-0" aria-label="ThyAnime home"><Wordmark size={30} /></Link>
-          <div className="ml-3 hidden lg:block modern:hidden">
+          <div className="ml-3 hidden lg:block">
             <Suspense fallback={<NavLinks pathname={pathname} />}>
               <NavLinksWithParams pathname={pathname} />
             </Suspense>
@@ -199,11 +204,11 @@ export default function Navbar() {
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2 lg:ml-6 lg:flex-1 lg:justify-end nav-tools">
             <div ref={box} className={'nav-search ' + (open ? 'fixed inset-x-3 top-[calc(var(--banner-h,0px)+0.5rem)] z-50 md:relative md:inset-auto md:top-auto md:w-full md:max-w-md modern:max-md:top-[calc(var(--banner-h,0px)+.65rem)] modern:min-w-0' : 'relative hidden w-full max-w-md md:block modern:min-w-0')}>
               <form onSubmit={submit}
-                className={'flex h-9 items-center gap-2 rounded-lg border bg-white/[.04] px-3 transition modern:h-10 modern:gap-2.5 modern:rounded-md modern:bg-plum modern:px-4 modern:focus-within:border-blossom-400 ' + (focus ? 'border-blossom-500/60 bg-white/[.06]' : 'border-white/[.07]')}>
-                <Search size={15} className="shrink-0 text-zinc-500 modern:h-[18px] modern:w-[18px]" />
+                className={'flex h-9 items-center gap-2 rounded-lg border bg-white/[.04] px-3 transition ' + (focus ? 'border-blossom-500/60 bg-white/[.06]' : 'border-white/[.07]')}>
+                <Search size={15} className="shrink-0 text-zinc-500" />
                 <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => { setFocus(true); api.warmSearch() }}
                   placeholder="Search anime" autoComplete="off" aria-label="Search anime"
-                  className="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-zinc-500 modern:placeholder:text-zinc-400 modern:max-md:text-base" />
+                  className="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-zinc-500 modern:max-md:text-base" />
                 {busy ? <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-blossom-500 border-t-transparent" />
                   : !focus && !open ? <kbd className="k hidden md:inline-flex">Ctrl K</kbd> : null}
                 {open ? <button type="button" onClick={() => { setOpen(false); setFocus(false) }} aria-label="Close search" className="md:hidden modern:p-2"><X size={16} /></button> : null}
@@ -230,6 +235,7 @@ export default function Navbar() {
               </AnimatePresence>
             </div>
             {!open ? <button onClick={() => { setOpen(true); requestAnimationFrame(() => input.current?.focus()) }} aria-label="Search" className={iconBtn + ' md:hidden'}><Search size={17} /></button> : null}
+            {modern ? <Online /> : null}
             <button onClick={random} aria-label="Random anime" title="Random anime" className={iconBtn + ' random-pick'}>
               {rolling ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-blossom-500 border-t-transparent" /> : <Shuffle size={16} />}
             </button>

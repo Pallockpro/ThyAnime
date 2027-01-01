@@ -5,7 +5,9 @@ import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { Eye, EyeOff, Users } from 'lucide-react'
 import { useAuth } from './AuthProvider'
-import Logo, { Wordmark } from './Logo'
+import Logo from './Logo'
+import AuthArt from './modern/AuthArt'
+import { useModern } from '../lib/useAppearance'
 import { MAX_PROFILES, NAME_MAX, cleanUsername, validUsername } from '../lib/profiles'
 
 function GoogleG() {
@@ -23,6 +25,7 @@ const input = 'glass w-full modern:max-md:text-base rounded-xl px-4 py-3 text-sm
 
 /** Shared by /login and /signup. mode = 'login' | 'signup' */
 export default function AuthForm({ mode }) {
+  const modern = useModern()
   const router = useRouter()
   const { user, authReady, needsProfile, profileLoading, signIn, signInFamily, signUpFamily, authError, clearAuthError } = useAuth()
   const signup = mode === 'signup'
@@ -58,14 +61,14 @@ export default function AuthForm({ mode }) {
     if (r.warning) setNote(r.warning)
   }
 
-  const tab = (on) => 'flex-1 rounded-md px-4 py-2 modern:py-2.5 modern:max-sm:px-1 text-center text-sm font-semibold transition ' + (on ? 'bg-blossom-500 text-on-accent' : 'text-zinc-400 hover:text-white')
+  const tab = (on) => 'flex-1 rounded-md px-4 py-2 text-center text-sm font-semibold transition ' + (on ? 'bg-blossom-500 text-on-accent' : 'text-zinc-400 hover:text-white')
 
   return (
-    <div className="mx-auto flex min-h-[80vh] max-w-md flex-col justify-center px-4 pb-16 pt-10">
-      <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="auth-panel glass rounded-3xl p-6 sm:p-8 modern:max-sm:p-4">
-        <p className="mb-5 flex items-center justify-center gap-2 modern:hidden text-lg font-extrabold tracking-tight"><Logo size={26} /><span className="text-grad">ThyAnime</span></p>
-
-        <Wordmark className="mb-6 hidden justify-center modern:flex" />
+    <div className={modern ? 'page auth' : 'mx-auto flex min-h-[80vh] max-w-md flex-col justify-center px-4 pb-16 pt-10'}>
+      <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className={modern ? 'auth-panel' : 'glass rounded-3xl p-6 sm:p-8'}>
+        {modern ? <h1>{signup ? 'Create account' : 'Sign in'}</h1> : (
+          <p className="mb-5 flex items-center justify-center gap-2 text-lg font-extrabold tracking-tight"><Logo size={26} /><span className="text-grad">ThyAnime</span></p>
+        )}
 
         <div className="mb-6 flex rounded-lg border border-white/[.07] bg-white/[.03] p-0.5">
           <Link href="/login/" className={tab(!signup)}>Sign in</Link>
@@ -75,7 +78,7 @@ export default function AuthForm({ mode }) {
         <button type="button" onClick={signIn} className="flex w-full items-center justify-center gap-3 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-zinc-800 transition hover:scale-[1.02]">
           <GoogleG /> Continue with Google
         </button>
-        <p className="mt-2 text-center text-xs text-zinc-500">{signup ? 'A personal account — your history and settings follow you on every device.' : 'Personal accounts, or a Gmail that was added to a family profile.'}</p>
+        <p className="mt-2 text-center text-xs text-zinc-500">{signup ? 'A personal account. Your history and settings follow you on every device.' : 'Personal accounts, or a Gmail that was added to a family profile.'}</p>
         {authError ? <p className="mt-3 text-center text-sm text-amber-300/90">{authError}</p> : null}
 
         <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-wider text-zinc-600">
@@ -86,7 +89,7 @@ export default function AuthForm({ mode }) {
           <div className="flex items-start gap-3 rounded-2xl bg-white/5 p-3 text-xs leading-relaxed text-zinc-400">
             <Users size={18} className="mt-0.5 shrink-0 text-blossom-400" />
             <span>{signup
-              ? <>One shared login with up to <b className="text-zinc-200">{MAX_PROFILES} profiles</b> — everyone gets their own watch history and settings. No email or Gmail needed.</>
+              ? <>One shared login with up to <b className="text-zinc-200">{MAX_PROFILES} profiles</b>. Everyone gets their own watch history and settings. No email or Gmail needed.</>
               : <>Enter your family username and password, then pick who’s watching.</>}</span>
           </div>
 
@@ -101,18 +104,19 @@ export default function AuthForm({ mode }) {
             <>
               <input value={confirm} onChange={(e) => setConfirm(e.target.value)} type={show ? 'text' : 'password'} placeholder="Confirm password" autoComplete="new-password" className={input} aria-label="Confirm password" />
               <input value={profileName} onChange={(e) => setProfileName(e.target.value)} placeholder="Your profile name (e.g. Dad)" maxLength={NAME_MAX} autoComplete="off" className={input} aria-label="Your profile name" />
-              <p className="px-1 text-xs text-zinc-500">You’ll add the other profiles — and link their Gmail accounts — after signing in. There’s no email on a family account, so write the password down: it can’t be reset.</p>
+              <p className="px-1 text-xs text-zinc-500">You’ll add the other profiles, and link their Gmail accounts, after signing in. There’s no email on a family account, so write the password down: it can’t be reset.</p>
             </>
           ) : null}
 
           {error ? <p className="text-sm text-amber-300/90">{error}</p> : null}
           {note ? <p className="text-sm text-amber-300/90">{note}</p> : null}
 
-          <button type="submit" disabled={busy} className="w-full rounded-lg modern:rounded-md modern:min-h-12 bg-blossom-500 px-5 py-3 text-sm font-semibold text-on-accent transition hover:bg-blossom-400 disabled:opacity-60">
+          <button type="submit" disabled={busy} className="w-full rounded-lg bg-blossom-500 px-5 py-3 text-sm font-semibold text-on-accent transition hover:bg-blossom-400 disabled:opacity-60">
             {busy ? (signup ? 'Creating…' : 'Signing in…') : signup ? 'Create family account' : 'Sign in to family'}
           </button>
         </form>
       </motion.div>
+      {modern ? <AuthArt /> : null}
     </div>
   )
 }

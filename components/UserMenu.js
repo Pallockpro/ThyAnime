@@ -34,8 +34,8 @@ export default function UserMenu() {
           <Avatar avatar={me.avatar} photo={me.photo} name={me.name} size={36} />
         </button>
       ) : (
-        <Link href="/login/" aria-label="Sign in" className="flex h-9 modern:h-10 modern:whitespace-nowrap modern:rounded-md modern:max-sm:w-10 modern:justify-center modern:px-0 modern:sm:ml-1 modern:sm:px-4 items-center gap-2 rounded-lg bg-blossom-500 px-3.5 text-sm font-semibold text-on-accent transition hover:bg-blossom-600">
-          <LogIn size={16} className="modern:h-[18px] modern:w-[18px]" /><span className="hidden sm:inline">Sign in</span>
+        <Link href="/login/" aria-label="Sign in" className="flex h-9 sign-in items-center gap-2 rounded-lg bg-blossom-500 px-3.5 text-sm font-semibold text-on-accent transition hover:bg-blossom-600">
+          <LogIn size={16} /><span className="hidden sm:inline">Sign in</span>
         </Link>
       )}
 

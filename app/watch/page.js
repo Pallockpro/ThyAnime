@@ -10,8 +10,12 @@ import { SERVERS, buildEmbed, getSessionServer, setSessionServer } from '../../l
 import { useAuth } from '../../components/AuthProvider'
 import { useServerStatus } from '../../lib/useServerStatus'
 import SeasonPicker, { useSeasons } from '../../components/SeasonPicker'
+import Logo from '../../components/Logo'
+import Watch from '../../components/modern/Watch'
+import { useModern } from '../../lib/useAppearance'
 
 function WatchInner() {
+  const modern = useModern()
   const router = useRouter()
   const sp = useSearchParams()
   const id = parseInt(sp.get('id') || '0', 10) || 0
@@ -204,7 +208,13 @@ function WatchInner() {
       document.title = isSingleEpisode(a, eps) ? a.title + ' — ThyAnime' : a.title + ' · EP ' + ep + (e && e.title && e.title !== 'Episode ' + ep ? ' — ' + e.title : '') + ' — ThyAnime'
     }
   }, [a, eps, ep, lang, id, mal, gate])
-  useEffect(() => { if (cur.current) cur.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }, [eps, ep])
+  // bring the current episode into view inside its list (not the page: on phones that would scroll the player away)
+  useEffect(() => {
+    const el = cur.current, box = el && el.closest('.dd-scroll')
+    if (!box) return
+    const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top
+    if (top < 0 || top + el.offsetHeight > box.clientHeight) box.scrollBy({ top: top - (box.clientHeight - el.offsetHeight) / 2, behavior: 'smooth' })
+  }, [eps, ep])
 
   if (!id && !malParam) return <div className="pt-24 text-center text-zinc-400">No anime selected. <Link href="/" className="text-blossom-400">Go home</Link></div>
 
@@ -214,7 +224,7 @@ function WatchInner() {
   const aniId = id || (a && a.id) || 0
   const go = (n, l) => router.push(watchHref(aniId, n, l || lang, mal))
   const pick = (k) => { setSessionServer(k); setSess(k); if (sp.get('srv')) router.replace(watchHref(aniId, ep, lang, mal)) }
-  const pill = 'flex items-center gap-1 modern:h-11 modern:rounded-md modern:px-4 rounded-lg border border-white/[.07] bg-white/[.04] px-3 py-2 text-sm font-medium transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-30'
+  const pill = 'flex items-center gap-1 rounded-lg border border-white/[.07] bg-white/[.04] px-3 py-2 text-sm font-medium transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-30'
   const fq = filter.trim().toLowerCase()
   const match = (x) => String(x.number) === fq || String(x.number).startsWith(fq) || (x.title || '').toLowerCase().includes(fq)
   const shownEps = fq ? eps.filter(match) : eps
@@ -224,15 +234,40 @@ function WatchInner() {
   const upAt = releaseAt(upEp)
   const movie = single && !!a && a.format === 'MOVIE'
 
+  const player = src ? (
+    <>
+      {!loaded ? (
+        <div className="shimmer absolute inset-0 flex items-center justify-center">
+          {modern ? <Logo size={56} className="splash-mark" /> : <span className="h-10 w-10 animate-spin rounded-full border-4 border-blossom-500 border-t-transparent" />}
+        </div>
+      ) : null}
+      {/* No sandbox attribute on purpose: MegaPlay (and most embed players) refuse sandboxed iframes. */}
+      <iframe ref={frame} key={frameKey} src={frameSrc} onLoad={() => { setLoaded(true); hello() }}
+        allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen
+        className="absolute inset-0 h-full w-full border-0" title="Player" />
+    </>
+  ) : (
+    <div className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-zinc-400">No streaming server can play this title (no usable AniList / MAL id).</div>
+  )
+
+  if (modern) return (
+    <Watch a={a} e={e} ep={ep} lang={lang} pickLang={(l) => { setLang(l); go(ep, l) }} go={go} single={single} total={total} nextUp={nextUp} now={now}
+      gate={gate} upEp={upEp} latest={latest} force={() => setTried(gateKey)}
+      avail={avail} isUp={isUp} server={server} pick={pick} seasons={seasons} aniId={aniId} mal={mal}
+      list={shownEps} listUp={shownUp} empty={!eps.length && !upcoming.length} listDone={epsDone} filter={filter} setFilter={setFilter} current={cur}>
+      {player}
+    </Watch>
+  )
+
   return (
-    <div className="mx-auto max-w-[1600px] px-3 pb-6 pt-4 sm:px-6 modern:px-[var(--gutter)] modern:pt-6">
+    <div className="mx-auto max-w-[1600px] px-3 pb-6 pt-4 sm:px-6">
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <Link href={a ? animeHref(a) : '/'} className="flex min-w-0 items-center gap-2 text-sm text-zinc-400 transition hover:text-white"><ArrowLeft size={15} className="shrink-0" /> <span className="truncate">{a ? a.title : 'Back'}</span></Link>
       </div>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px] modern:gap-6 modern:lg:grid-cols-[minmax(0,1fr)_minmax(300px,26%)]">
-        <div className="watch-column modern:flex modern:min-w-0 modern:flex-col">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}
-            className="on-media relative aspect-video w-full overflow-hidden rounded-xl modern:rounded-md modern:order-[-2] bg-black ring-1 ring-white/[.06]">
+            className="on-media relative aspect-video w-full overflow-hidden rounded-xl bg-black ring-1 ring-white/[.06]">
             {gate ? (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-6 text-center">
                 {a && (a.banner || a.cover) ? <img src={a.banner || a.cover} alt="" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-20 blur-md" /> : null}
@@ -251,21 +286,11 @@ function WatchInner() {
                   </div>
                 </div>
               </div>
-            ) : src ? (
-              <>
-                {!loaded ? <div className="shimmer absolute inset-0 flex items-center justify-center"><span className="h-10 w-10 animate-spin rounded-full border-4 border-blossom-500 border-t-transparent" /></div> : null}
-                {/* No sandbox attribute on purpose: MegaPlay (and most embed players) refuse sandboxed iframes. */}
-                <iframe ref={frame} key={frameKey} src={frameSrc} onLoad={() => { setLoaded(true); hello() }}
-                  allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen
-                  className="absolute inset-0 h-full w-full border-0" title="Player" />
-              </>
-            ) : (
-              <div className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-zinc-400">No streaming server can play this title (no usable AniList / MAL id).</div>
-            )}
+            ) : player}
           </motion.div>
 
           {avail.length > 0 && !gate ? (
-            <div className="server-list panel mt-3 flex flex-wrap items-center gap-2 rounded-xl p-3 text-sm">
+            <div className="panel mt-3 flex flex-wrap items-center gap-2 rounded-xl p-3 text-sm">
               <span className="mr-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-500"><Server size={14} /> Server</span>
               {avail.map((s) => {
                 const down = !isUp(s)
@@ -273,7 +298,7 @@ function WatchInner() {
                 return (
                   <button key={s.key} aria-disabled={down} aria-pressed={on} onClick={() => { if (!down) pick(s.key) }}
                     title={down ? s.name + ' is down right now — try another server.' : undefined}
-                    className={'flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition modern:min-h-10 modern:px-3 ' + (down ? 'cursor-not-allowed bg-red-500/15 text-red-300 ring-1 ring-red-500/60' : on ? 'bg-blossom-500 text-on-accent' : 'border border-white/[.07] bg-white/[.03] text-zinc-300 hover:bg-white/10')}>
+                    className={'flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition ' + (down ? 'cursor-not-allowed bg-red-500/15 text-red-300 ring-1 ring-red-500/60' : on ? 'bg-blossom-500 text-on-accent' : 'border border-white/[.07] bg-white/[.03] text-zinc-300 hover:bg-white/10')}>
                     {down ? <AlertTriangle size={14} className="shrink-0" /> : null}
                     {s.name}{down ? ' · server down' : ''}
                   </button>
@@ -288,15 +313,15 @@ function WatchInner() {
             </div>
           ) : null}
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 modern:-order-1">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <h1 className="truncate text-lg font-bold sm:text-xl modern:sm:text-2xl">{single ? (a ? a.title : 'Loading…') : <><span className="text-blossom-400">EP {ep}</span>{e && e.title && e.title !== 'Episode ' + ep ? ' · ' + e.title : a ? ' · ' + a.title : ''}</>}</h1>
+              <h1 className="truncate text-lg font-bold sm:text-xl">{single ? (a ? a.title : 'Loading…') : <><span className="text-blossom-400">EP {ep}</span>{e && e.title && e.title !== 'Episode ' + ep ? ' · ' + e.title : a ? ' · ' + a.title : ''}</>}</h1>
               <p className="truncate text-sm text-zinc-500">{single ? singleLabel(a) : a ? a.title : ''}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative flex rounded-lg border border-white/[.07] bg-white/[.03] p-0.5">
                 {['sub', 'dub'].map((l) => (
-                  <button key={l} onClick={() => { setLang(l); go(ep, l) }} aria-pressed={lang === l} className={'relative flex items-center gap-1.5 rounded-md px-3 py-1.5 modern:h-10 text-xs font-bold uppercase transition ' + (lang === l ? 'text-on-accent' : 'text-zinc-400 hover:text-white')}>
+                  <button key={l} onClick={() => { setLang(l); go(ep, l) }} aria-pressed={lang === l} className={'relative flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold uppercase transition ' + (lang === l ? 'text-on-accent' : 'text-zinc-400 hover:text-white')}>
                     {lang === l ? <motion.span layoutId="wlang" className="absolute inset-0 rounded-md bg-blossom-500" transition={{ type: 'spring', stiffness: 420, damping: 34 }} /> : null}
                     <span className="relative">{l === 'sub' ? <Captions size={14} /> : <Mic size={14} />}</span><span className="relative">{l}</span>
                   </button>
@@ -329,7 +354,7 @@ function WatchInner() {
               <span className="min-w-0 flex-1">
                 <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Now watching</span>
                 <span className="mt-0.5 block truncate text-base font-bold text-zinc-100 transition-colors group-hover:text-blossom-400">{a.title}</span>
-                <span className="series-meta mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-zinc-300">
+                <span className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-zinc-300">
                   {[a.format ? a.format.replace('_', ' ') : null, a.year, total ? (a.episodes > total ? total + ' of ' + a.episodes + ' eps out' : total + ' eps') : null, STATUS_LABEL[a.status]].filter(Boolean).map((x) => (
                     <span key={x} className="rounded border border-white/[.08] bg-white/[.04] px-1.5 py-0.5">{x}</span>
                   ))}
@@ -360,17 +385,17 @@ function WatchInner() {
             ) : <div className="shimmer aspect-[2/3] w-full" />}
             {seasons && a ? <SeasonPicker a={a} list={seasons} lang={lang} className="border-t border-white/[.06]" /> : null}
           </aside>
-        ) : <aside className="episode-select panel flex max-h-[78vh] flex-col overflow-hidden rounded-xl">
+        ) : <aside className="panel flex max-h-[78vh] flex-col overflow-hidden rounded-xl">
           {seasons && a ? <SeasonPicker a={a} list={seasons} lang={lang} className="shrink-0 border-b border-white/[.06]" /> : null}
           <div className="flex items-center gap-2 border-b border-white/[.06] p-2.5">
             <span className="shrink-0 rounded-md bg-white/[.06] px-2 py-1.5 text-xs font-bold tabular-nums text-zinc-300">{total ? 'EP 1–' + total : 'Episodes'}</span>
-            <label className="flex h-8 modern:h-10 min-w-0 flex-1 items-center gap-2 rounded-md border border-white/[.07] bg-white/[.03] px-2.5 focus-within:border-blossom-500/60">
+            <label className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border border-white/[.07] bg-white/[.03] px-2.5 focus-within:border-blossom-500/60">
               <Search size={14} className="shrink-0 text-zinc-500" />
               <input value={filter} onChange={(ev) => setFilter(ev.target.value)} placeholder="Filter episodes…" aria-label="Filter episodes"
-                className="w-full min-w-0 bg-transparent text-xs outline-none placeholder:text-zinc-500 modern:text-sm modern:max-md:text-base" />
+                className="w-full min-w-0 bg-transparent text-xs outline-none placeholder:text-zinc-500" />
             </label>
           </div>
-          <div className="dd-scroll flex-1 space-y-1 overflow-y-auto p-2 modern:p-3">
+          <div className="dd-scroll flex-1 space-y-1 overflow-y-auto p-2">
             {(eps.length || upcoming.length) && !shownEps.length && !shownUp.length ? <p className="p-4 text-center text-sm text-zinc-500">No episode matches “{filter}”.</p> : null}
             {eps.length === 0 && upcoming.length === 0 ? (epsDone
               ? <p className="p-4 text-sm text-zinc-500">No episode list available for this title. Use Prev / Next to move between episodes.</p>
@@ -384,7 +409,7 @@ function WatchInner() {
                     {on ? <span className="absolute inset-0 flex items-center justify-center bg-black/55"><Play size={16} className="fill-white text-white" /></span> : null}
                     <span className="absolute bottom-0.5 left-0.5 rounded bg-black/75 px-1 text-[10px] font-bold">EP {x.number}</span>
                   </div>
-                  <span className={'line-clamp-2 text-[13px] modern:text-sm ' + (on ? 'font-semibold text-blossom-300' : 'text-zinc-300')}>{x.title}</span>
+                  <span className={'line-clamp-2 text-[13px] ' + (on ? 'font-semibold text-blossom-300' : 'text-zinc-300')}>{x.title}</span>
                 </Link>
               )
             })}

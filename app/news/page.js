@@ -5,8 +5,10 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { CalendarDays, Clock, Newspaper, Rocket, Star, History, RefreshCw } from 'lucide-react'
 import AnimeCard from '../../components/AnimeCard'
 import { GridSkeleton } from '../../components/Skeletons'
+import Guide from '../../components/modern/Guide'
 import { animeHref } from '../../lib/api'
 import { airingBetween, upcoming, releaseLabel, daysUntil, countdown } from '../../lib/news'
+import { useModern } from '../../lib/useAppearance'
 
 const TABS = [
   ['schedule', 'Airing schedule', CalendarDays],
@@ -46,7 +48,7 @@ function AirRow({ s, now, i }) {
   const past = s.airingAt * 1000 < now
   return (
     <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 12) * 0.03 }}>
-      <Link href={animeHref(a)} className="airing-entry glass group flex items-center gap-4 rounded-2xl p-3 transition hover:bg-white/10">
+      <Link href={animeHref(a)} className="glass group flex items-center gap-4 rounded-2xl p-3 transition hover:bg-white/10">
         <img src={a.cover} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-24 w-16 shrink-0 rounded-lg object-cover ring-1 ring-white/10 sm:h-28 sm:w-20" />
         <div className="min-w-0 flex-1">
           <h3 className="line-clamp-2 text-sm font-semibold leading-snug transition-colors group-hover:text-blossom-400 sm:text-base">{a.title}</h3>
@@ -60,7 +62,7 @@ function AirRow({ s, now, i }) {
         <div className="shrink-0 text-right">
           <p className="text-base font-semibold tabular-nums">{when.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</p>
           <p className={'mt-0.5 text-xs font-medium ' + (past ? 'text-zinc-500' : 'text-emerald-300')}>{countdown(s.airingAt, now)}</p>
-          {a.score ? <p className="mt-1 hidden items-center justify-end gap-1 text-xs text-zinc-400 sm:flex modern:hidden"><Star size={11} className="fill-yellow-400 text-yellow-400" />{(a.score / 10).toFixed(1)}</p> : null}
+          {a.score ? <p className="mt-1 hidden items-center justify-end gap-1 text-xs text-zinc-400 sm:flex"><Star size={11} className="fill-yellow-400 text-yellow-400" />{(a.score / 10).toFixed(1)}</p> : null}
         </div>
       </Link>
     </motion.div>
@@ -116,10 +118,10 @@ function Schedule({ now }) {
       <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
         {days.map((d, i) => (
           <button key={i} aria-pressed={sel === i} onClick={() => setSel(i)}
-            className={'relative shrink-0 rounded-2xl px-4 py-2 text-center transition modern:py-3 modern:rounded-md modern:lg:flex-1 ' + (sel === i ? 'text-on-accent' : 'glass text-zinc-400 hover:text-white')}>
-            {sel === i ? <motion.span layoutId="daypill" className="absolute inset-0 rounded-2xl bg-gradient-to-br from-blossom-500 to-accent modern:bg-none modern:rounded-md modern:bg-blossom-500" transition={{ type: 'spring', stiffness: 400, damping: 34 }} /> : null}
+            className={'relative shrink-0 rounded-2xl px-4 py-2 text-center transition ' + (sel === i ? 'text-on-accent' : 'glass text-zinc-400 hover:text-white')}>
+            {sel === i ? <motion.span layoutId="daypill" className="absolute inset-0 rounded-2xl bg-gradient-to-br from-blossom-500 to-accent" transition={{ type: 'spring', stiffness: 400, damping: 34 }} /> : null}
             <span className="relative block text-sm font-semibold">{label(d, i)}</span>
-            <span className="relative block text-[11px] opacity-80 modern:mt-1 modern:text-xs">{d.toLocaleDateString([], { month: 'short', day: 'numeric' })}{rows ? ' · ' + counts[i] : ''}</span>
+            <span className="relative block text-[11px] opacity-80">{d.toLocaleDateString([], { month: 'short', day: 'numeric' })}{rows ? ' · ' + counts[i] : ''}</span>
           </button>
         ))}
       </div>
@@ -133,7 +135,7 @@ function Schedule({ now }) {
         <p className="glass mt-6 rounded-2xl p-8 text-center text-sm text-zinc-400">Nothing scheduled for this day.</p>
       ) : (
         <AnimatePresence mode="wait">
-          <motion.div key={sel + String(allCountries)} className="mt-4 grid gap-3 lg:grid-cols-2 modern:gap-x-10 modern:gap-y-0">
+          <motion.div key={sel + String(allCountries)} className="mt-4 grid gap-3 lg:grid-cols-2">
             {shown.map((s, i) => <AirRow key={s.anime.id + '-' + s.episode} s={s} now={now} i={i} />)}
           </motion.div>
         </AnimatePresence>
@@ -171,7 +173,7 @@ function Recent({ now }) {
       ) : shown.length === 0 ? (
         <p className="glass mt-6 rounded-2xl p-8 text-center text-sm text-zinc-400">No recent episodes found.</p>
       ) : (
-        <div className="mt-4 grid gap-3 lg:grid-cols-2 modern:gap-x-10 modern:gap-y-0">
+        <div className="mt-4 grid gap-3 lg:grid-cols-2">
           {shown.map((s, i) => <AirRow key={s.anime.id + '-' + s.episode} s={s} now={now} i={i} />)}
         </div>
       )}
@@ -246,6 +248,10 @@ function Soon() {
 }
 
 export default function News() {
+  return useModern() ? <Guide /> : <ClassicNews />
+}
+
+function ClassicNews() {
   const [tab, setTab] = useState('schedule')
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(t) }, [])
@@ -258,18 +264,18 @@ export default function News() {
   const pick = (k) => { setTab(k); try { window.history.replaceState(null, '', '#' + k) } catch (e) {} }
 
   return (
-    <div className="mx-auto max-w-[1600px] px-3 pb-10 pt-6 sm:px-6 modern:px-[var(--gutter)] modern:md:pt-10">
+    <div className="mx-auto max-w-[1600px] px-3 pb-10 pt-6 sm:px-6">
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
-        <h1 className="page-heading flex items-center gap-3 text-3xl font-bold sm:text-4xl"><Newspaper className="text-blossom-400" size={30} /> <span className="text-grad">Anime News</span></h1>
-        <p className="mt-2 text-sm text-zinc-400 modern:hidden">Upcoming episodes and countdowns, brand-new anime that are about to premiere, and what just aired.</p>
+        <h1 className="flex items-center gap-3 text-3xl font-bold sm:text-4xl"><Newspaper className="text-blossom-400" size={30} /> <span className="text-grad">Anime News</span></h1>
+        <p className="mt-2 text-sm text-zinc-400">Upcoming episodes and countdowns, brand-new anime that are about to premiere, and what just aired.</p>
       </motion.div>
 
-      <div className="no-scrollbar -mx-4 mb-6 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0 catalog-tabs modern:border-b modern:border-white/10 modern:pb-2">
+      <div className="no-scrollbar -mx-4 mb-6 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
         {TABS.map(([k, name, Icon]) => (
           <button key={k} aria-pressed={tab === k} onClick={() => pick(k)}
-            className={'relative flex shrink-0 items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition modern:py-3 ' + (tab === k ? 'text-on-accent' : 'border border-white/[.07] bg-white/[.03] text-zinc-300 hover:text-white')}>
+            className={'relative flex shrink-0 items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition ' + (tab === k ? 'text-on-accent' : 'border border-white/[.07] bg-white/[.03] text-zinc-300 hover:text-white')}>
             {tab === k ? <motion.span layoutId="newstab" className="absolute inset-0 rounded-lg bg-blossom-500" transition={{ type: 'spring', stiffness: 400, damping: 34 }} /> : null}
-            <Icon size={16} className="relative modern:h-[18px] modern:w-[18px]" /><span className="relative">{name}</span>
+            <Icon size={16} className="relative" /><span className="relative">{name}</span>
           </button>
         ))}
       </div>

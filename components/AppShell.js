@@ -1,6 +1,7 @@
 'use client'
 import { useEffect } from 'react'
 import { Wrench } from 'lucide-react'
+import Logo from './Logo'
 import ProfilePicker from './ProfilePicker'
 import Navbar from './Navbar'
 import Petals from './Petals'
@@ -15,7 +16,8 @@ import { watchAppearance } from '../lib/theme'
 function Splash() {
   return (
     <div className="relative z-10 flex min-h-screen items-center justify-center">
-      <span className="h-9 w-9 animate-spin rounded-full border-4 border-blossom-500 border-t-transparent" />
+      <span className="h-9 w-9 animate-spin rounded-full border-4 border-blossom-500 border-t-transparent modern:hidden" />
+      <Logo size={72} title="Loading" className="splash-mark hidden modern:block" />
     </div>
   )
 }

@@ -27,10 +27,10 @@ function Section({ icon: Icon, title, hint, children }) {
   return (
     <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="preference-section glass rounded-2xl p-5 sm:p-6">
       <div>
-        <h2 className="flex items-center gap-2 text-lg font-semibold modern:tracking-tight"><Icon size={18} className="text-blossom-400" /> {title}</h2>
+        <h2 className="flex items-center gap-2 text-lg font-semibold"><Icon size={18} className="text-blossom-400" /> {title}</h2>
         {hint ? <p className="mt-1 text-sm text-zinc-400">{hint}</p> : null}
       </div>
-      <div className="mt-4 min-w-0 modern:lg:mt-0">{children}</div>
+      <div className="preference-body mt-4 min-w-0">{children}</div>
     </motion.section>
   )
 }
@@ -38,21 +38,18 @@ function Section({ icon: Icon, title, hint, children }) {
 function LayoutPreview({ classic }) {
   if (!classic) return (
     <svg viewBox="0 0 240 88" className="w-full rounded-md bg-ink ring-1 ring-white/10" aria-hidden="true">
-      <rect x="6" y="5" width="27" height="5" rx="1" fill="currentColor" />
-      <rect x="84" y="5" width="72" height="5" rx="1" className="fill-white/20" />
-      <rect x="18" y="16" width="148" height="46" rx="2" className="fill-zinc-500" />
-      <path className="fill-zinc-600" d="M18 56 92 25 106 36 140 22 166 38V62H18Z" />
-      <path fill="white" d="M26 37h48v6H26zm0 11h21v7H26z" />
-      {Array.from({ length: 5 }, (_, i) => (
-        <g key={i} className="fill-zinc-300">
-          <rect x="5" y={16 + i * 13} width="7" height="7" rx="1" />
-          <rect x="172" y={16 + i * 9.6} width="16" height="8" rx="1" />
-          <rect x="192" y={18 + i * 9.6} width={i % 2 ? 27 : 40} height="3" rx="1" />
-        </g>
-      ))}
-      {Array.from({ length: 7 }, (_, i) => (
-        <rect key={i} x={18 + i * 31.5} y="68" width="28" height="32" rx="1" className="fill-white/15" />
-      ))}
+      <rect x="8" y="5" width="25" height="5" rx="1" fill="currentColor" />
+      <rect x="92" y="5" width="52" height="5" rx="1" className="fill-white/20" />
+      <rect x="208" y="5" width="24" height="5" rx="1" className="fill-white/20" />
+      <rect x="8" y="15" width="224" height="42" rx="3" className="fill-zinc-600" />
+      <path className="fill-zinc-500" d="M70 57 126 26l18 13 34-20 54 31v7Z" />
+      <path className="fill-zinc-100" d="M16 36h58v6H16z" />
+      <rect x="16" y="46" width="21" height="6" rx="1" fill="currentColor" />
+      <g transform="translate(5.5) skewX(-9)">
+        {[0, 1, 2, 3, 4].map((i) => <rect key={i} x={172 + i * 7 + (i > 1 ? 9 : 0)} y="33" width={i === 1 ? 14 : 5} height="19" rx="1" className={i === 1 ? 'fill-zinc-100' : 'fill-zinc-300'} opacity={i === 1 ? 1 : 0.55} />)}
+      </g>
+      {[0, 1, 2, 3, 4].map((i) => <rect key={i} x={8 + i * 32} y="63" width="28" height="36" rx="2" className="fill-white/15" />)}
+      {[0, 1, 2].map((i) => <rect key={i} x="170" y={63 + i * 10} width="62" height="8" rx="2" className="fill-white/15" />)}
     </svg>
   )
   return (
@@ -77,7 +74,7 @@ function LayoutPreview({ classic }) {
 }
 
 function Appearance({ onSave }) {
-  const [{ ui, theme, mode }, setPreferences] = useState(DEFAULTS)
+  const [{ ui, theme, mode, motion: movement }, setPreferences] = useState(DEFAULTS)
   useEffect(() => { setPreferences(getAppearance()) }, [])
 
   function choose(key, value) {
@@ -129,6 +126,19 @@ function Appearance({ onSave }) {
           ))}
         </div>
       </fieldset>
+      {ui === 'modern' ? (
+        <fieldset className="mt-5">
+          <legend className="mb-2.5 text-sm font-semibold">Motion</legend>
+          <div className="grid grid-cols-2 gap-3">
+            {[['full', 'Full', 'Panning artwork, tilting posters, the blinking cat.'], ['calm', 'Calm', 'Things stay still unless you click them.']].map(([key, label, note]) => (
+              <button key={key} type="button" aria-pressed={movement === key} onClick={() => choose('motion', key)} className={choice(movement === key) + ' px-3 py-2.5 text-left'}>
+                <span className="flex items-center gap-2">{label}{movement === key && <Check size={16} className="ml-auto text-blossom-400" />}</span>
+                <span className="mt-0.5 block text-xs font-normal text-zinc-400">{note}</span>
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      ) : null}
     </Section>
   )
 }
@@ -164,7 +174,7 @@ export default function SettingsPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 pb-10 pt-6 sm:px-6 modern:max-w-6xl modern:px-[var(--gutter)] modern:sm:pt-10">
       <div className="mb-6 flex items-end justify-between gap-3">
-        <h1 className="page-heading text-3xl font-extrabold"><span className="text-grad modern:text-white">Settings</span></h1>
+        <h1 className="text-3xl font-extrabold modern:text-4xl"><span className="text-grad">Settings</span></h1>
         <span role="status" className={'flex items-center gap-1.5 text-sm transition-opacity ' + (status ? 'opacity-100' : 'opacity-0') + (status === 'failed' ? ' text-amber-300' : ' text-emerald-300')}>
           <Check size={15} />
           {status === 'synced' ? 'Saved to your account' : status === 'failed' ? 'Saved here, but account sync failed' : status ? 'Saved on this device' : ''}
@@ -174,7 +184,7 @@ export default function SettingsPage() {
       <div className="space-y-5 modern:space-y-0">
         <Appearance onSave={() => setStatus('device')} />
 
-        <Section icon={User} title="Account" hint={user ? (isFamily ? 'You’re signed in to a family account. Each profile has its own history and settings.' : 'Your settings and history are saved to this account.') : 'Sign in to keep your settings on every device — or make a family account with up to 5 profiles.'}>
+        <Section icon={User} title="Account" hint={user ? (isFamily ? 'You’re signed in to a family account. Each profile has its own history and settings.' : 'Your settings and history are saved to this account.') : 'Sign in to keep your settings on every device, or make a family account with up to 5 profiles.'}>
           {!authReady ? (
             <div className="shimmer h-12 rounded-xl" />
           ) : user && me ? (
@@ -218,13 +228,13 @@ export default function SettingsPage() {
                   </span>
                   <span className="min-w-0">
                     <span className={'flex items-center gap-1.5 font-semibold ' + (o.down ? 'text-red-300' : '')}>{o.down ? <AlertTriangle size={14} /> : null}{o.name}{o.down ? ' · server down' : ''}</span>
-                    <span className={'block text-xs ' + (o.down ? 'text-red-300/80' : 'text-zinc-400')}>{o.down ? 'Not responding — check back soon.' : o.note}</span>
+                    <span className={'block text-xs ' + (o.down ? 'text-red-300/80' : 'text-zinc-400')}>{o.down ? 'Not responding. Check back soon.' : o.note}</span>
                   </span>
                 </button>
               )
             })}
           </div>
-          <p className="mt-3 text-xs text-zinc-500">Switching servers from the player only lasts for that viewing session — this setting is your permanent default.</p>
+          <p className="mt-3 text-xs text-zinc-500">Switching servers from the player only lasts for that viewing session. This setting is your permanent default.</p>
         </Section>
 
         <Section icon={Database} title="Data source" hint="Where anime info (posters, details, episode lists) comes from. Automatic uses them in order and is recommended.">

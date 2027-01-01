@@ -1,9 +1,8 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { ChevronLeft, ChevronRight, Clock, Info, Pause, Play, Star } from 'lucide-react'
-import Logo from './Logo'
+import { ChevronLeft, ChevronRight, Clock, Info, Play, Star } from 'lucide-react'
 import { animeHref, watchHref, getLang, fmtScore, STATUS_LABEL } from '../lib/api'
 
 const DELAY = 8000
@@ -13,138 +12,7 @@ function Meta({ children }) {
   return <span className="flex items-center gap-1 rounded-md bg-white/[.08] px-2 py-1 text-[11px] font-semibold text-zinc-200 ring-1 ring-inset ring-white/10 backdrop-blur">{children}</span>
 }
 
-function Artwork({ banner, cover }) {
-  const [failed, setFailed] = useState([])
-  const fail = (e) => {
-    const url = e.currentTarget.currentSrc || e.currentTarget.src
-    setFailed(urls => [...urls, url])
-  }
-  if (banner && !failed.includes(banner)) {
-    return (
-      <picture>
-        {cover && !failed.includes(cover) && <source media="(max-width: 639px)" srcSet={cover} />}
-        <img src={banner} onError={fail} referrerPolicy="no-referrer" className="h-full w-full object-cover object-[center_35%]" alt="" />
-      </picture>
-    )
-  }
-  if (!cover || failed.includes(cover)) return <Logo className="absolute right-[10%] top-0 h-full w-2/3 opacity-15 sm:w-1/3" />
-  return (
-    <>
-      <img src={cover} referrerPolicy="no-referrer" className="h-full w-full object-cover opacity-60 blur-xl" alt="" />
-      <img src={cover} onError={fail} referrerPolicy="no-referrer" className="absolute right-0 top-0 h-full w-full object-cover object-top sm:w-[48%] sm:object-[center_30%] sm:[mask-image:linear-gradient(90deg,transparent,black_28%)]" alt="" />
-    </>
-  )
-}
-
-function Featured({ items, history }) {
-  const [index, select] = useState(0)
-  const [paused, setPaused] = useState(false)
-  const [hover, setHover] = useState(false)
-  const [focus, setFocus] = useState(false)
-  const touch = useRef(null)
-  const reduced = useReducedMotion()
-  const n = items.length
-  const go = (step) => select((i) => (i + step + n) % n)
-
-  useEffect(() => {
-    if (reduced || paused || hover || focus || n < 2) return
-    const timer = setTimeout(() => select((index + 1) % n), DELAY)
-    return () => clearTimeout(timer)
-  }, [index, n, paused, hover, focus, reduced])
-
-  if (!n) return null
-  const a = items[index]
-  const key = a.id || a.malId || a.title
-  const last = history.find((h) => (a.id && h.id === a.id) || (a.malId && h.mal === a.malId))
-  const meta = [a.year, a.format?.replace('_', ' '), a.episodes > 1 ? a.episodes + ' episodes' : a.duration && a.duration + ' min', STATUS_LABEL[a.status]].filter(Boolean)
-  const arrows = (
-    <>
-      <button aria-label="Previous" onClick={() => go(-1)}><ChevronLeft /></button>
-      <button aria-label="Next" onClick={() => go(1)}><ChevronRight /></button>
-    </>
-  )
-  const swipe = (e) => {
-    if (!touch.current) return
-    const dx = e.changedTouches[0].clientX - touch.current.x
-    const dy = e.changedTouches[0].clientY - touch.current.y
-    if (Math.abs(dx) > Math.max(45, Math.abs(dy))) go(dx < 0 ? 1 : -1)
-    touch.current = null
-  }
-
-  return (
-    <section className={'spotlight' + (n > 1 ? ' has-lineup' : '')} aria-label="Featured anime" aria-roledescription="carousel"
-      onPointerEnter={e => setHover(e.pointerType === 'mouse')} onPointerLeave={() => setHover(false)}
-      onFocus={e => setFocus(e.target.matches(':focus-visible'))} onBlur={() => setFocus(false)}>
-      <div className="feature-art on-media relative isolate min-w-0 overflow-hidden rounded-lg bg-[#101114]"
-        onTouchStart={e => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY } }} onTouchEnd={swipe}>
-        <AnimatePresence initial={false}>
-          <motion.div key={key} className="absolute inset-0 -z-20" initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : .38 }}>
-            <Artwork banner={a.banner} cover={a.cover} />
-          </motion.div>
-        </AnimatePresence>
-        <div className="feature-copy">
-          <h1 className={'line-clamp-2 break-words ' + ((a.title?.length || 0) > 25 ? 'long-title' : '')} title={a.title}>{a.title}</h1>
-          <div className="feature-meta mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-semibold sm:text-sm">
-            {a.score ? <span className="flex items-center gap-1"><Star size={15} className="fill-current" />{fmtScore(a.score)}</span> : null}
-            {meta.map((value, i) => <span key={i} className="flex items-center gap-2.5">{i || a.score ? <span className="h-[3px] w-[3px] rounded-full bg-white/70" /> : null}{value}</span>)}
-          </div>
-          {a.description && <p className="mt-3 hidden max-w-[56ch] text-sm leading-relaxed text-zinc-200 sm:line-clamp-2">{a.description}</p>}
-          <div className="mt-5 flex items-center gap-2.5 text-sm font-bold sm:mt-6">
-            {(a.id || a.malId) && a.status !== 'NOT_YET_RELEASED' ? (
-              <Link href={watchHref(a.id, last?.ep || 1, last?.lang || getLang(), a.malId)} className="feature-play">
-                <Play size={18} className="fill-current" />{last ? 'Resume' : 'Watch now'}
-              </Link>
-            ) : null}
-            <Link href={animeHref(a)} className="border border-white/40 bg-black/30 hover:bg-black/60">
-              <Info size={18} /> Details
-            </Link>
-          </div>
-        </div>
-        {n > 1 && (
-          <div className="feature-pager flex items-center">
-            <div className="flex items-center lg:hidden">{arrows}</div>
-            {items.map((item, k) => (
-              <button key={k} aria-label={'Slide ' + (k + 1) + ' — ' + item.title} aria-current={k === index}
-                onClick={() => select(k)} className="flex h-10 items-center px-0.5">
-                <span className={'h-[3px] w-5 ' + (k === index ? 'bg-white' : 'bg-white/45')} />
-              </button>
-            ))}
-            {!reduced && <button type="button" aria-label={paused ? 'Play slideshow' : 'Pause slideshow'} onClick={() => setPaused(!paused)}>
-              {paused ? <Play size={15} fill="currentColor" /> : <Pause size={15} fill="currentColor" />}
-            </button>}
-          </div>
-        )}
-      </div>
-      {n > 1 && (
-        <div className="feature-list hidden lg:grid">
-          <div className="mb-2 flex items-center justify-between pl-2">
-            <h2 className="sec-title">Featured</h2>
-            <div className="flex items-center">{arrows}</div>
-          </div>
-          {items.map((item, k) => (
-            <button key={item.id || item.malId || item.title} aria-current={k === index} onClick={() => select(k)} className="feature-choice" title={item.title}>
-              <span className="relative aspect-video w-[33%] shrink-0 overflow-hidden rounded bg-plum">
-                <Artwork banner={item.banner} cover={item.cover} />
-                {k === index && <span className="on-media absolute inset-0 flex items-center justify-center bg-black/40"><Play size={20} fill="currentColor" /></span>}
-              </span>
-              <span className="min-w-0">
-                <span className="line-clamp-2 break-words font-semibold leading-snug">{item.title}</span>
-                <span className="mt-1 block truncate text-xs text-zinc-500">{[item.format?.replace('_', ' '), item.year, item.duration && item.duration + ' min'].filter(Boolean).join(' · ')}</span>
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
-    </section>
-  )
-}
-
-export default function Hero({ items, modern, history = [] }) {
-  return modern ? <Featured items={items} history={history} /> : <ClassicHero items={items} />
-}
-
-function ClassicHero({ items }) {
+export default function Hero({ items }) {
   const [i, setI] = useState(0)
   const [paused, setPaused] = useState(false)
   const reduced = useReducedMotion()

@@ -42,7 +42,7 @@ Settings → Secrets and variables → Actions → **Variables**: `THY_SERVER` (
 - **Google sign-in** (Firebase Auth) — optional; the site works signed-out too.
 - **Right-click menu** — custom context menu (navigation, link actions, copy/search selected text). Hold **Shift** + right-click for the browser's normal menu; inputs keep the native menu.
 - **/lockemup** — hidden meme page (not linked anywhere): custom video player + a Back button; going back shows a 6‑second "just a meme page" notice on the home page.
-- **/news/** — airing schedule (next 7 days, local time + countdown), upcoming new anime, and recently aired episodes. AniList only, no setup.
+- **/news/** (called Schedule in Modern) — airing schedule (next 7 days, local time + countdown), upcoming new anime, and recently aired episodes. AniList only, no setup.
 - **/settings/** — pick your default player server and default sub/dub. Saved on the device, and synced to your
   account (Realtime Database `users/<uid>/settings`) when signed in.
 - **Watch history** ("Continue watching") — saved on the device for everyone; when signed in it is also saved to the account
@@ -50,7 +50,9 @@ Settings → Secrets and variables → Actions → **Variables**: `THY_SERVER` (
 - **Live visitors counter** (Settings page) — real-time count of distinct browsers on the site right now, via Firebase presence
   (`presence/<visitor>/<tab>` + `onDisconnect`). Several tabs in one browser count once. Needs the updated database rules.
 - **Data source** (Settings) — Automatic (AniList → Kitsu → YumeList → Jikan) or pick one first; the rest stay as fallbacks. Synced to the account.
-- **Appearance** — Settings → Appearance lets you switch between Modern (default) and the original Classic interface. Modern starts with Silver and follows the device’s light or dark mode. Classic starts with Mono and Dark. Explicit choices of display mode (System, Light, Dark) and colour (Silver, Mono, Slime, OG) carry across layouts. Preferences are saved in this browser (`thy_ui`, `thy_mode`, `thy_theme`).
+- **Appearance** — Settings → Appearance lets you switch between Modern (default) and the original Classic interface. Modern starts with Silver and follows the device’s light or dark mode. Classic starts with Mono and Dark. Explicit choices of display mode (System, Light, Dark) and colour (Silver, Mono, Slime, OG) carry across layouts. Preferences are saved in this browser (`thy_ui`, `thy_mode`, `thy_theme`, `thy_motion`).
+- **Modern layout** (`app/modern.css`, `components/modern/`): each page in `app/` loads the data and then draws either Classic's markup or a component from `components/modern/`. With the Silver theme, anything that belongs to one anime takes its accent from that anime's cover (`lib/tint.js`, the `.art` class); Slime, OG and Mono keep their own colour. The slant of the wordmark (`--lean`) is reused for the spotlight lineup, day names and rank numbers.
+- **Motion** (Settings → Appearance, Modern only): *Full* or *Calm*. Modern doesn't read the device's reduced-motion setting, so visitors who want less movement choose Calm here.
 - **Logo** — The in-page logo and tab icon use the same paths in `lib/logo-data.js`. Both follow the layout and colour settings. The standalone Modern mark is in `public/logo.svg` and the home-screen icon is `app/apple-icon.png`.
 - **Browse** (`app/search/page.js`) — infinite scroll: the next page loads automatically before you reach the bottom, and only full rows are shown while more are coming, so there are no half-empty rows.
 - **Site banner** — `config/banner` in Firebase: `Text` (+ `Text2`…`Text5`), `Visible` and `rotations` (true/false). Off = shows `Text` only; on = rotates through the non-blank texts every 10 s and loops. The X hides it for 1 hour (per browser).

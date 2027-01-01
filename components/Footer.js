@@ -1,15 +1,17 @@
 import Link from 'next/link'
-import { Wordmark } from './Logo'
+import Logo, { Wordmark } from './Logo'
 
 const COLS = [
   ['Browse', [['Trending', '/search/?sort=TRENDING_DESC'], ['Popular', '/search/?sort=POPULARITY_DESC'], ['Top rated', '/search/?sort=SCORE_DESC'], ['Movies', '/search/?format=MOVIE']]],
-  ['Site', [['News & schedule', '/news/'], ['Settings', '/settings/'], ['Search', '/search/']]],
+  ['Site', [['Schedule', '/news/'], ['Settings', '/settings/'], ['Search', '/search/']]],
   ['Data', [['AniList', 'https://anilist.co'], ['Kitsu', 'https://kitsu.app'], ['Jikan', 'https://jikan.moe']]],
 ]
 
 export default function Footer() {
   return (
     <footer className="relative z-10 mt-16 border-t border-white/[.06] bg-panel/60">
+      {/* Modern: the cat looks over the edge of the footer */}
+      <div className="peek" aria-hidden="true"><Logo size={92} /></div>
       <div className="mx-auto flex max-w-[1600px] flex-col gap-8 px-4 py-10 sm:px-6 modern:px-[var(--gutter)] md:flex-row md:justify-between">
         <div className="max-w-sm">
           <Wordmark size={30} />

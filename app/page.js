@@ -2,15 +2,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
-import { CalendarClock, ChevronDown, ChevronLeft, ChevronRight, Clapperboard, Flame, Sparkles, Star, Trophy, Tv, ListFilter } from 'lucide-react'
+import { CalendarClock, ChevronDown, ChevronLeft, ChevronRight, Clapperboard, Flame, Sparkles, Star, Trophy, Tv } from 'lucide-react'
 import Hero from '../components/Hero'
-import Row from '../components/Row'
-import { getAppearance } from '../lib/theme'
+import ModernHome from '../components/modern/Home'
 import ContinueRow from '../components/ContinueRow'
 import AnimeCard from '../components/AnimeCard'
 import { GridSkeleton, HeroSkeleton, ListSkeleton } from '../components/Skeletons'
 import { api, animeHref, fmtScore, getHistory, expectedProvider, GENRES, SOURCE_LABEL } from '../lib/api'
 import { airingBetween, upcoming, releaseLabel } from '../lib/news'
+import { useModern } from '../lib/useAppearance'
 
 const TABS = [
   ['trending', 'Trending', '/search/?sort=TRENDING_DESC'],
@@ -23,7 +23,7 @@ const DOT = { RELEASING: 'bg-emerald-400', FINISHED: 'bg-sky-400', NOT_YET_RELEA
 
 function Panel({ title, icon, action, children, className = '' }) {
   return (
-    <section className={'panel min-w-0 rounded-xl p-3 sm:p-4 modern:sm:p-5 ' + className}>
+    <section className={'panel min-w-0 rounded-xl p-3 sm:p-4 ' + className}>
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="sec-title">{icon}{title}</h2>
         {action}
@@ -37,14 +37,14 @@ function Panel({ title, icon, action, children, className = '' }) {
 function ListItem({ a, rank, extra, href }) {
   return (
     <Link href={href || animeHref(a)} className="group flex items-center gap-3 rounded-lg p-1.5 transition hover:bg-white/[.05]">
-      {rank ? <span className={'w-6 shrink-0 text-center text-lg font-extrabold tabular-nums modern:mr-1 modern:text-2xl modern:italic modern:tracking-tighter ' + (rank <= 3 ? 'text-blossom-400' : 'text-zinc-600')}>{rank}</span> : null}
-      <img src={a.cover} alt="" onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} loading="lazy" referrerPolicy="no-referrer" className="h-[60px] w-11 modern:h-[72px] modern:w-[52px] shrink-0 rounded-md bg-plum object-cover" />
+      {rank ? <span className={'w-6 shrink-0 text-center text-lg font-extrabold tabular-nums ' + (rank <= 3 ? 'text-blossom-400' : 'text-zinc-600')}>{rank}</span> : null}
+      <img src={a.cover} alt="" onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} loading="lazy" referrerPolicy="no-referrer" className="h-[60px] w-11 shrink-0 rounded-md bg-plum object-cover" />
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1.5 text-[13px] modern:text-sm font-semibold leading-snug text-zinc-100 transition-colors group-hover:text-blossom-400">
+        <span className="flex items-center gap-1.5 text-[13px] font-semibold leading-snug text-zinc-100 transition-colors group-hover:text-blossom-400">
           {DOT[a.status] ? <span className={'h-1.5 w-1.5 shrink-0 rounded-full ' + DOT[a.status]} /> : null}
           <span className="line-clamp-1">{a.title}</span>
         </span>
-        <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] modern:text-xs font-medium text-zinc-500">
+        <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] font-medium text-zinc-500">
           {a.format ? <span>{a.format.replace('_', ' ')}</span> : null}
           {a.year ? <span>{a.year}</span> : null}
           {a.episodes ? <span className="flex items-center gap-0.5"><Tv size={11} />{a.episodes}</span> : null}
@@ -64,7 +64,7 @@ function ExpandList({ items, render, start = 5, max = 10 }) {
       <div className="space-y-0.5">{shown.map(render)}</div>
       {items.length > start ? (
         <button onClick={() => setOpen((o) => !o)} aria-label={open ? 'Show less' : 'Show more'}
-          aria-expanded={open} className="mt-2 flex w-full modern:min-h-10 modern:bg-white/[.035] items-center justify-center rounded-lg py-1.5 text-zinc-500 transition hover:bg-white/[.04] hover:text-white">
+          aria-expanded={open} className="mt-2 flex w-full items-center justify-center rounded-lg py-1.5 text-zinc-500 transition hover:bg-white/[.04] hover:text-white">
           <ChevronDown size={18} className={'transition-transform ' + (open ? 'rotate-180' : '')} />
         </button>
       ) : null}
@@ -138,53 +138,6 @@ function Schedule() {
   )
 }
 
-// Mix shelves so the feature lineup is different from the first five trending posters.
-function featured(rails) {
-  const picks = []
-  const used = new Set()
-  const available = (a) => !used.has(a.id || a.malId || a.title)
-  const shelves = [rails.movies, rails.trending, rails.top, rails.popular, rails.season].filter(Boolean)
-  const add = (list) => {
-    const a = list.find(item => available(item) && item.banner) || list.find(available)
-    if (a) {
-      picks.push(a)
-      used.add(a.id || a.malId || a.title)
-    }
-  }
-  shelves.forEach(add)
-  const all = shelves.flat()
-  while (picks.length < 5 && all.some(available)) add(all)
-  return picks
-}
-
-function Shelf({ title, href, items, genres = false, ranked = false, subFor }) {
-  const [open, setOpen] = useState(false)
-  if (!items?.length) return null
-  return (
-    <Row title={title} items={items} ranked={ranked} subFor={subFor} header={
-      <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-6">
-        <h2 className="sec-title mr-auto">{title}</h2>
-        {genres && (
-          <button aria-expanded={open} aria-label="Browse genres" onClick={() => setOpen(!open)}
-            className="flex h-10 items-center gap-2 text-sm font-medium text-zinc-400 hover:text-white">
-            <ListFilter size={18} /><span className="hidden sm:inline">Genres</span><ChevronDown size={14} className={open ? 'rotate-180' : ''} />
-          </button>
-        )}
-        {href && <Link href={href} aria-label={'View all ' + title} className="flex h-10 items-center gap-1 text-[13px] font-semibold text-zinc-400 hover:text-white">
-          View all<ChevronRight size={16} className="sm:hidden" />
-        </Link>}
-      </div>
-    }>
-      {open && <div className="mb-5 flex flex-wrap gap-x-5 gap-y-2 border-y border-white/10 py-3">
-        {GENRES.map((g) => (
-          <Link key={g} href={'/search/?genre=' + encodeURIComponent(g)}
-            className="py-1 text-sm font-medium text-zinc-300 hover:underline">{g}</Link>
-        ))}
-      </div>}
-    </Row>
-  )
-}
-
 /* ── page ──────────────────────────────────────────────────────────── */
 
 export default function Home() {
@@ -193,7 +146,7 @@ export default function Home() {
   const [hist, setHist] = useState([])
   const [tick, setTick] = useState(0)
   const [tab, setTab] = useState('trending')
-  const [modern] = useState(() => getAppearance().ui === 'modern')
+  const modern = useModern()
   const [soon, setSoon] = useState(null)
 
   useEffect(() => {
@@ -238,29 +191,7 @@ export default function Home() {
     </div>
   )
 
-  if (modern) return (
-    <div className="mx-auto max-w-[1600px] space-y-8 px-[var(--gutter)] pt-4 sm:space-y-10 sm:pt-6">
-      {!data ? <HeroSkeleton /> : <Hero items={featured(rails)} modern history={hist} />}
-      <ContinueRow items={hist} />
-      {!data ? <GridSkeleton n={6} /> : <Shelf title="Trending now" items={base} href={TABS[0][2]} genres ranked />}
-      <Shelf title="This season" items={rails.season} />
-      <div className="home-guide grid gap-8 border-y border-white/10 py-8 lg:grid-cols-2 lg:gap-12">
-        <Panel title="Top airing" icon={<Flame size={17} />}>
-          {!data ? <ListSkeleton n={5} /> : airing.length ? (
-            <ExpandList items={airing} render={(a, k) => <ListItem key={k} a={a} rank={k + 1} />} />
-          ) : <p className="py-4 text-sm text-zinc-500">Nothing airing right now.</p>}
-        </Panel>
-        <Schedule />
-      </div>
-      <Shelf title="Most popular" items={rails.popular} href={TABS[2][2]} />
-      <Shelf title="Top movies" items={rails.movies} href="/search/?format=MOVIE" />
-      <Shelf title="Top rated" items={rails.top} href="/search/?sort=SCORE_DESC" />
-      <Shelf title="Coming soon" items={soon} href="/news/#soon" subFor={releaseLabel} />
-      {data?.provider && data.provider !== expectedProvider() && (
-        <p className="text-xs text-zinc-500">{SOURCE_LABEL[expectedProvider()]} is unavailable. Showing data from {SOURCE_LABEL[data.provider] || data.provider}.</p>
-      )}
-    </div>
-  )
+  if (modern) return <ModernHome data={data} rails={rails} base={base} airing={airing} soon={soon} history={hist} />
 
   return (
     <div className="mx-auto max-w-[1600px] px-3 pt-3 sm:px-6">
